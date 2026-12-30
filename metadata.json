@@ -1,6 +1,8 @@
 {
   "name": "JobMatch",
-  "description": "Plateforme SaaS de génération et d'optimisation de CV et lettres de motivation sur-mesure pour les offres d'emploi avec scoring de correspondance ATS.",
+  "description": "Recherche d'emploi par swipe en France et au Canada, avec un CV et une lettre préparés pour chaque offre gardée.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -28,36 +28,26 @@ import {
   Copy,
   Info,
   X,
-  Linkedin
+  Linkedin,
+  ArrowLeft
 } from "lucide-react";
-import { ApplicationResult, ExperienceItem, UserProfile } from "../types";
+import { ApplicationResult, ExperienceItem } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
-import { 
-  generateJobApplicationMetadata, 
-  updateDOMMetaTags, 
-  PageMetadataConfig,
-  METADATA_DICTIONARY,
-  SITE_URL
-} from "../seo/metadata";
 
 interface GeneratedDocsViewProps {
   application: ApplicationResult;
-  userProfile?: UserProfile | null;
   onUpdateApplication: (updated: ApplicationResult) => void;
-  onOpenScoreModal: () => void;
   onOpenRegenerateModal: () => void;
   onOpenSendModal: () => void;
-  onOpenPricing?: () => void;
+  onBack: () => void;
 }
 
 export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
   application,
-  userProfile,
   onUpdateApplication,
-  onOpenScoreModal,
   onOpenRegenerateModal,
   onOpenSendModal,
-  onOpenPricing,
+  onBack,
 }) => {
   const { t } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
@@ -67,8 +57,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
   const [saveToast, setSaveToast] = useState(false);
   const [linkedinToast, setLinkedinToast] = useState(false);
   const [showManualCopyModal, setShowManualCopyModal] = useState(false);
-  const [showSeoMetaModal, setShowSeoMetaModal] = useState(false);
-  const [copiedMeta, setCopiedMeta] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
   const linkedinToastTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -83,34 +71,8 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
     };
   }, []);
 
-  const { resume, coverLetter, matchScore, targetJob } = application;
+  const { resume, coverLetter, targetJob } = application;
 
-  // Generate dynamic SEO & OpenGraph metadata based on current target job
-  const currentMeta: PageMetadataConfig = generateJobApplicationMetadata(
-    targetJob,
-    resume?.personalInfo?.fullName,
-    matchScore,
-    application?.id
-  );
-
-  // Synchronize browser <title>, meta description, OpenGraph and JSON-LD tags dynamically
-  useEffect(() => {
-    updateDOMMetaTags(currentMeta);
-
-    return () => {
-      // Revert to landing metadata on exit
-      updateDOMMetaTags(METADATA_DICTIONARY.landing);
-    };
-  }, [
-    targetJob?.title, 
-    targetJob?.company, 
-    targetJob?.location, 
-    resume?.personalInfo?.fullName, 
-    matchScore, 
-    application?.id
-  ]);
-
-  // Handle direct text updates
   const handleResumeChange = (field: string, value: any) => {
     const updated = {
       ...application,
@@ -311,89 +273,9 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
         </div>
       )}
 
-      {/* Match Score & Keywords Banner */}
-      {/* 0 Credits Remaining Paywall Banner for Free Tier */}
-      {(!userProfile || userProfile.plan === "starter") && (
-        <div className="bg-gradient-to-r from-[#1A3A5C] to-slate-800 text-white rounded-2xl p-4 sm:p-5 mb-6 shadow-md border border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="flex items-start sm:items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                  Offre Spéciale Candidat
-                </span>
-                <span className="text-[10px] font-bold bg-amber-400/20 text-amber-300 px-2 py-0.2 rounded border border-amber-400/30">
-                  1er essai gratuit terminé
-                </span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-200 mt-0.5">
-                Passez à <strong>JobMatch Pro</strong> pour générer des CV illimités, débloquer les formats HD et postuler plus vite.
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onOpenPricing}
-            className="shrink-0 px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm rounded-xl transition-all shadow-md flex items-center gap-1.5 cursor-pointer active:scale-95"
-          >
-            <span>Passer en Pro (19€/mois)</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 mb-6 shadow-2xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-slate-100">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 font-bold text-lg">
-              {matchScore}%
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-bold text-[#1A3A5C]">
-                  Score de correspondance ATS
-                </h2>
-                <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                  {matchScore >= 80 ? "Excellent" : matchScore >= 60 ? "Bon" : "À renforcer"}
-                </span>
-              </div>
-              <p className="text-xs text-[#6B7280]">
-                Estimation pour <span className="font-semibold text-slate-800">{targetJob.title}</span> chez <span className="font-semibold text-slate-800">{targetJob.company}</span>. {application.matchSummary}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onOpenScoreModal}
-              className="text-xs font-semibold text-[#1A3A5C] hover:text-[#132B45] underline flex items-center gap-1 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Voir le diagnostic complet</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Matched Keywords with Green Checks */}
-        <div className="pt-3">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2">
-            Compétences & Mots-clés de l'offre validés dans le CV :
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {(application.matchedKeywords || []).map((kw, i) => (
-              <span
-                key={i}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
-              >
-                <Check className="w-3 h-3 text-emerald-600" />
-                <span>{kw}</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
+      <button onClick={onBack} id="btn-back-matches" className="mb-5 inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+        <ArrowLeft className="w-4 h-4" /> Mes matchs
+      </button>
 
       {/* Top Header Section */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-slate-200/80 mb-6">
@@ -408,17 +290,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
 
         {/* Action Controls Bar */}
         <div className="flex items-center flex-wrap gap-2.5 sm:gap-3" id="docs-action-bar">
-          {/* Match Score Chip (Emerald pill) */}
-          <button
-            onClick={onOpenScoreModal}
-            id="btn-match-score"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs sm:text-sm font-medium hover:bg-emerald-100 transition-colors shadow-2xs"
-            title="Diagnostic détaillé ATS et mots-clés"
-          >
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>{matchScore}% {t("docs_score_match")}</span>
-          </button>
-
           {/* Edit Inline Toggle */}
           <button
             onClick={toggleInlineEdit}
@@ -464,15 +335,15 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             <span>{t("docs_download_pdf")}</span>
           </button>
 
-          {/* Copier et postuler sur LinkedIn */}
+          {/* Copier la lettre et ouvrir l'annonce */}
           <button
             onClick={handleApplyOnLinkedIn}
             id="btn-linkedin-apply"
             className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-[#0A66C2] hover:bg-[#004182] text-white text-xs sm:text-sm font-medium transition-all shadow-sm active:scale-95 cursor-pointer"
             title="Copie la lettre de motivation et ouvre l'offre d'emploi"
           >
-            <Linkedin className="w-4 h-4" />
-            <span>Copier et postuler sur LinkedIn</span>
+            <ExternalLink className="w-4 h-4" />
+            <span>Copier la lettre et ouvrir l'annonce</span>
           </button>
         </div>
       </div>
@@ -502,24 +373,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
           </label>
         </div>
 
-        {/* Dynamic SEO Meta Tag Live Badge */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => setShowSeoMetaModal(true)}
-            id="btn-view-seo-meta"
-            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-[#1A3A5C] font-semibold text-[11px] transition-colors shadow-2xs cursor-pointer"
-            title="Inspecter le titre et les balises meta générés pour l'indexation de cette offre"
-          >
-            <Tag className="w-3.5 h-3.5 text-blue-600" />
-            <span className="max-w-[280px] sm:max-w-md truncate">
-              SEO: <strong>{currentMeta.title}</strong>
-            </span>
-            <span className="bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0.2 rounded font-bold border border-blue-200">
-              Live
-            </span>
-          </button>
-        </div>
-
         {/* Mobile Tab Switcher */}
         <div className="flex lg:hidden bg-slate-200 rounded-lg p-0.5">
           <button
@@ -528,7 +381,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
               activeTabMobile === "resume" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
             }`}
           >
-            Resume
+            CV
           </button>
           <button
             onClick={() => setActiveTabMobile("cover")}
@@ -536,7 +389,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
               activeTabMobile === "cover" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
             }`}
           >
-            Cover Letter
+            Lettre
           </button>
         </div>
       </div>
@@ -548,7 +401,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
         <div className={`flex flex-col ${activeTabMobile === "cover" ? "hidden lg:flex" : "flex"}`} id="card-resume-container">
           {/* Header & A4 Format Label */}
           <div className="flex items-center justify-between mb-2 px-1">
-            <h2 className="text-xl font-bold text-slate-900">Resume</h2>
+            <h2 className="text-xl font-bold text-slate-900">CV</h2>
             <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">A4 Format</span>
           </div>
 
@@ -637,7 +490,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
                   <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
                     Summary
                   </h4>
-                  <span className="text-[10px] text-emerald-600 font-medium">ATS Optimized</span>
                 </div>
                 {isEditing ? (
                   <textarea
@@ -761,18 +613,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
                         </button>
                       )}
 
-                      {/* Green AI Recommendation Bubble on margin (matches screenshot) */}
-                      {expIdx === 0 && (
-                        <div className="absolute -right-3 top-1/2 -translate-y-1/2 hidden xl:flex">
-                          <div 
-                            onClick={onOpenScoreModal}
-                            className="w-5 h-5 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shadow-2xs cursor-pointer hover:scale-110 transition-transform"
-                            title="Voir le diagnostic de correspondance avec l'offre"
-                          >
-                            <Sparkles className="w-2.5 h-2.5" />
-                          </div>
-                        </div>
-                      )}
                     </div>
                   ))}
                 </div>
@@ -826,7 +666,6 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             {/* Resume Footer / Print watermark */}
             <div className="pt-6 text-[10px] text-slate-400 border-t border-slate-100 mt-4 flex items-center justify-between">
               <span>Curriculum Vitae • {resume.personalInfo.fullName}</span>
-              <span className="text-emerald-600 font-medium">JobMatch Verified</span>
             </div>
           </div>
         </div>
@@ -835,7 +674,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
         <div className={`flex flex-col ${activeTabMobile === "resume" ? "hidden lg:flex" : "flex"}`} id="card-cover-container">
           {/* Header & A4 Format Label */}
           <div className="flex items-center justify-between mb-2 px-1">
-            <h2 className="text-xl font-bold text-slate-900">Cover Letter</h2>
+            <h2 className="text-xl font-bold text-slate-900">Lettre de motivation</h2>
             <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">A4 Format</span>
           </div>
 
@@ -1002,152 +841,10 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             {/* Letter Footer */}
             <div className="pt-6 text-[10px] text-slate-400 border-t border-slate-100 mt-6 flex items-center justify-between">
               <span>Lettre de motivation personnalisée • {targetJob.company}</span>
-              <span className="text-emerald-600 font-medium print:hidden">{matchScore}% ATS</span>
             </div>
           </div>
         </div>
       </div>
-
-      {/* Dynamic SEO & Crawlers Meta Tags Inspector Modal */}
-      {showSeoMetaModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700">
-                  <Globe className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-bold text-slate-900">
-                    Balises SEO & Meta-tags dynamiques de l'offre
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Générés en temps réel d'après le poste visé et l'entreprise cible.
-                  </p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowSeoMetaModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Google Search Result Live Preview Card */}
-            <div className="mb-6">
-              <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block mb-2">
-                Aperçu Google Search (SERP)
-              </span>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="flex items-center gap-2 text-xs text-slate-500 mb-1">
-                  <span className="font-semibold text-slate-700">{SITE_URL}</span>
-                  <span>›</span>
-                  <span>application</span>
-                  <span>›</span>
-                  <span className="text-blue-600 truncate">{targetJob.company.toLowerCase()}</span>
-                </div>
-                <h4 className="text-base sm:text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug mb-1">
-                  {currentMeta.title}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#4d5156] leading-relaxed">
-                  {currentMeta.description}
-                </p>
-              </div>
-            </div>
-
-            {/* Detailed Meta-Tags List */}
-            <div className="space-y-3 mb-6">
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Balise &lt;title&gt; (Page Title)
-                </label>
-                <div className="p-2.5 bg-slate-100 font-mono text-xs text-slate-800 rounded-lg select-all border border-slate-200">
-                  {currentMeta.title}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Meta Description (&lt;meta name="description"&gt;)
-                </label>
-                <div className="p-2.5 bg-slate-100 font-mono text-xs text-slate-800 rounded-lg select-all border border-slate-200">
-                  {currentMeta.description}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Mots-clés cibles générés (Keywords)
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {currentMeta.keywords.map((kw, idx) => (
-                    <span key={idx} className="bg-blue-50 text-blue-800 text-xs px-2 py-0.5 rounded font-medium border border-blue-100">
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              <div>
-                <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                  Données Structurées JSON-LD (Schema.org JobPosting / DigitalDocument)
-                </label>
-                <pre className="p-3 bg-slate-900 text-slate-200 font-mono text-[11px] rounded-lg overflow-x-auto border border-slate-800">
-                  {JSON.stringify(currentMeta.jsonLd, null, 2)}
-                </pre>
-              </div>
-            </div>
-
-            {/* Action footer */}
-            <div className="flex items-center justify-between pt-4 border-t border-slate-100">
-              <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Info className="w-4 h-4 text-slate-400" />
-                <span>Synchronisé automatiquement dans le document HTML &lt;head&gt;</span>
-              </div>
-              <button
-                onClick={() => {
-                  const metaSnippet = `<title>${currentMeta.title}</title>\n<meta name="description" content="${currentMeta.description}">\n<meta property="og:title" content="${currentMeta.title}">`;
-                  navigator.clipboard.writeText(metaSnippet);
-                  setCopiedMeta(true);
-                  setTimeout(() => setCopiedMeta(false), 2000);
-                }}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#1A3A5C] hover:bg-[#132B45] text-white font-semibold text-xs transition-colors cursor-pointer"
-              >
-                {copiedMeta ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
-                <span>{copiedMeta ? "Copié !" : "Copier le code HTML des balises"}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-      {/* LinkedIn Copy & Apply Toast Notification */}
-      {linkedinToast && (
-        <div
-          id="linkedin-apply-toast"
-          role="status"
-          className="fixed bottom-6 right-6 z-50 bg-[#0A66C2] text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-2xl flex items-start sm:items-center gap-3 border border-blue-400/40 max-w-md animate-in slide-in-from-bottom-5 duration-200"
-        >
-          <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1">
-            <p className="font-bold text-white text-xs sm:text-sm">
-              Lettre de motivation copiée !
-            </p>
-            <p className="text-[11px] sm:text-xs text-blue-100 mt-0.5 leading-snug">
-              Colle-la dans le formulaire de candidature LinkedIn qui vient de s'ouvrir.
-            </p>
-          </div>
-          <button
-            onClick={() => setLinkedinToast(false)}
-            className="text-white/80 hover:text-white p-1 rounded-md hover:bg-white/10 cursor-pointer"
-            aria-label="Fermer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
 
       {/* Manual Copy Fallback Modal if Clipboard API fails */}
       {showManualCopyModal && (

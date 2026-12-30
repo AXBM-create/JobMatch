@@ -27,17 +27,8 @@ export interface IndexNowResult {
  */
 export const PRIMARY_INDEXNOW_URLS: string[] = [
   "https://www.jobmatch.company/",
-  "https://www.jobmatch.company/guide-cv-ats",
-  "https://www.jobmatch.company/cv-developpeur",
-  "https://www.jobmatch.company/cv-commercial",
-  "https://www.jobmatch.company/cv-sante",
-  "https://www.jobmatch.company/guides",
+  "https://www.jobmatch.company/swipe",
   "https://www.jobmatch.company/pricing",
-  "https://www.jobmatch.company/test-score-ats",
-  "https://www.jobmatch.company/onboarding",
-  "https://www.jobmatch.company/guides/comment-passer-les-filtres-ats",
-  "https://www.jobmatch.company/guides/exemple-de-cv-optimise-ia",
-  "https://www.jobmatch.company/guides/lettre-de-motivation-automatique-gratuite",
 ];
 
 /**

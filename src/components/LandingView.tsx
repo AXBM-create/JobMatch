@@ -19,6 +19,7 @@ import {
   TrendingUp,
   FileCheck,
   UploadCloud,
+  Heart,
   Link2,
   ChevronDown,
   Zap,
@@ -35,13 +36,11 @@ import { HeroSwipeScene } from "./HeroSwipeScene";
 interface LandingViewProps {
   onStart: () => void;
   onViewPricing: () => void;
-  onQuickViewSample: () => void;
 }
 
 export const LandingView: React.FC<LandingViewProps> = ({
   onStart,
   onViewPricing,
-  onQuickViewSample,
 }) => {
   const { t } = useLanguage();
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
@@ -76,7 +75,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   return (
     <div className="landing-dark -mt-16 w-full overflow-hidden">
       {/* ========================================================================= */}
-      {/* 1. HERO SECTION (H1 principal SEO + Preuve Sociale + Mockup Avant/Après) */}
+      {/* 1. HERO SECTION (H1 principal SEO + Preuve Sociale) */}
       {/* ========================================================================= */}
       <section className="relative pt-16 overflow-hidden">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-16 lg:min-h-[calc(100svh-1rem)] grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-center gap-10 pt-10 pb-14 lg:py-14">
@@ -112,11 +111,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </button>
 
               <button
-                onClick={onQuickViewSample}
-                id="hero-cta-sample"
+                onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}
+                id="hero-cta-how"
                 className="px-6 py-4 bg-white hover:bg-white/90 text-[#1a1a1a] font-bold text-sm rounded-sm transition-all flex items-center justify-center active:scale-[0.97] cursor-pointer"
               >
-                <span>{t("hero_cta_sample")}</span>
+                <span>{t("nav_how_it_works")}</span>
               </button>
             </div>
 
@@ -128,7 +127,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5" />
-                <span>{t("hero_proof_rgpd")}</span>
+                <span>{t("hero_proof_account")}</span>
               </div>
             </div>
           </div>
@@ -136,73 +135,6 @@ export const LandingView: React.FC<LandingViewProps> = ({
           <HeroSwipeScene />
         </div>
 
-        {/* ========================================================================= */}
-        {/* MOCKUP VISUEL COMPARATIF AVANT / APRÈS (Démonstration d'efficacité) */}
-        {/* ========================================================================= */}
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 md:pb-28">
-          <div className="bg-[#1a1a1a] rounded-xl border border-white/10 overflow-hidden p-4 sm:p-8">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 mb-6 border-b border-white/10">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 rounded-full bg-emerald-500 animate-pulse" />
-                <span className="text-xs sm:text-sm font-bold text-white">
-                  {t("hero_card_engine")}
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-white/70 bg-white/5 px-3 py-1.5 rounded-md border border-white/10">
-                <Zap className="w-3.5 h-3.5 text-amber-500" />
-                <span>{t("hero_card_guarantee")}</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-              {/* Carte Avant (CV Standard) */}
-              <div className="bg-rose-500/[0.07] rounded-xl p-5 sm:p-6 border border-rose-400/25 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-rose-300 bg-rose-500/15 px-2.5 py-1 rounded">
-                      {t("hero_card_standard_title")}
-                    </span>
-                    <span className="text-xs font-bold text-rose-300 px-2.5 py-1 rounded-full border border-rose-400/30">
-                      {t("hero_card_standard_score")}
-                    </span>
-                  </div>
-                  <p className="text-xs text-white/65 leading-relaxed italic mb-4">
-                    {t("hero_card_standard_text")}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-rose-400/25 text-[11px] text-rose-300 flex items-center gap-1.5 font-medium">
-                  <span>{t("hero_card_standard_risk")}</span>
-                </div>
-              </div>
-
-              {/* Carte Après (JobMatch Optimisé) */}
-              <div className="bg-emerald-500/[0.08] rounded-xl p-5 sm:p-6 border-2 border-emerald-500/70 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded">
-                      {t("hero_card_optimized_title")}
-                    </span>
-                    <span className="text-xs font-bold text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/40">
-                      {t("hero_card_optimized_score")}
-                    </span>
-                  </div>
-                  <div className="text-xs text-white/90 leading-relaxed font-medium mb-3">
-                    <p className="mb-2 text-white/65 text-[11px] uppercase tracking-wider font-semibold">
-                      {t("hero_card_optimized_label")}
-                    </p>
-                    <p className="text-white/90 bg-black/30 p-2.5 rounded-md border border-emerald-500/30">
-                      {t("hero_card_optimized_text")}
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-emerald-500/30 text-[11px] text-emerald-300 flex items-center gap-1.5 font-semibold">
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>{t("hero_card_optimized_win")}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* ========================================================================= */}
@@ -230,7 +162,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   1
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
-                  <Link2 className="w-5 h-5" />
+                  <UploadCloud className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
                   {t("step_1_title")}
@@ -252,7 +184,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
                   2
                 </div>
                 <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-3">
-                  <UploadCloud className="w-5 h-5" />
+                  <Heart className="w-5 h-5" />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-white mb-2">
                   {t("step_2_title")}
@@ -322,9 +254,9 @@ export const LandingView: React.FC<LandingViewProps> = ({
             <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-4">
               <ShieldCheck className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">{t("feature_ats_title")}</h3>
+            <h3 className="text-lg font-bold text-white mb-2">{t("feature_match_title")}</h3>
             <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
-              {t("feature_ats_desc")}
+              {t("feature_match_desc")}
             </p>
           </div>
 
@@ -449,7 +381,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
 
           <p className="text-xs text-white/60 mt-5">
-            {t("hero_proof_rgpd")} • {t("pricing_starter_desc")}
+            {t("hero_proof_account")} • {t("pricing_starter_desc")}
           </p>
         </div>
       </section>

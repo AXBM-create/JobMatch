@@ -7,6 +7,78 @@
       "maxDuration": 60
     }
   },
+  "redirects": [
+    {
+      "source": "/onboarding",
+      "destination": "/swipe",
+      "permanent": true
+    },
+    {
+      "source": "/generator",
+      "destination": "/swipe",
+      "permanent": true
+    },
+    {
+      "source": "/history",
+      "destination": "/swipe",
+      "permanent": true
+    },
+    {
+      "source": "/guides",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/ats/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/optimiser-cv/:slug*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/test-score-ats",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guide-cv-ats",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-developpeur",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-commercial",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/cv-sante",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed.xml",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",

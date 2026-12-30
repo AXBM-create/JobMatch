@@ -4,8 +4,8 @@
  * CLI Tool to notify IndexNow (Bing, Yandex, Seznam, etc.) of URL updates
  * Usage:
  *   node scripts/notify-indexnow.mjs
- *   node scripts/notify-indexnow.mjs https://www.jobmatch.company/guide-cv-ats
- *   node scripts/notify-indexnow.mjs /cv-developpeur /cv-commercial
+ *   node scripts/notify-indexnow.mjs https://www.jobmatch.company/swipe
+ *   node scripts/notify-indexnow.mjs /swipe /pricing
  */
 
 const INDEXNOW_KEY = "f28a93e1b7c4495cb2e1398d5a71df89";
@@ -14,14 +14,8 @@ const INDEXNOW_KEY_LOCATION = `https://${INDEXNOW_HOST}/${INDEXNOW_KEY}.txt`;
 
 const defaultUrls = [
   "https://www.jobmatch.company/",
-  "https://www.jobmatch.company/guide-cv-ats",
-  "https://www.jobmatch.company/cv-developpeur",
-  "https://www.jobmatch.company/cv-commercial",
-  "https://www.jobmatch.company/cv-sante",
-  "https://www.jobmatch.company/guides",
+  "https://www.jobmatch.company/swipe",
   "https://www.jobmatch.company/pricing",
-  "https://www.jobmatch.company/test-score-ats",
-  "https://www.jobmatch.company/onboarding"
 ];
 
 const cliArgs = process.argv.slice(2);

@@ -150,7 +150,6 @@ export function enforceFacts(data: any, profile: CleanProfile, job: CleanJob, da
     };
   });
 
-  const score = Math.round(Number(data.matchScore));
   const contact = [profile.title, profile.location, profile.email, profile.phone].filter(Boolean).join(" • ");
   const paragraphs = list(data.coverLetter.paragraphs)
     .map((p) => dropUnsupported(p, letterKnown))
@@ -158,11 +157,6 @@ export function enforceFacts(data: any, profile: CleanProfile, job: CleanJob, da
   if (paragraphs.length === 0) throw new Error("Empty cover letter");
 
   return {
-    matchScore: Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0,
-    matchSummary: text(data.matchSummary),
-    matchedKeywords: list(data.matchedKeywords),
-    missingKeywords: list(data.missingKeywords),
-    tailoringAdvice: list(data.tailoringAdvice),
     resume: {
       personalInfo: {
         fullName: profile.fullName,

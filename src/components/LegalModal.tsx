@@ -98,14 +98,13 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <div className="space-y-3">
                 <h4 className="font-bold text-slate-900">1. Objet du Service</h4>
                 <p>
-                  JobMatch fournit une plateforme SaaS de génération et de personnalisation de documents de recrutement (curriculum vitae, lettres de motivation, diagnostics de correspondance ATS).
+                  JobMatch présente des offres d'emploi selon les critères du candidat, puis prépare un CV et une lettre de motivation pour les offres qu'il retient.
                 </p>
 
                 <h4 className="font-bold text-slate-900">2. Formules d'Abonnement et Tarifs</h4>
                 <p>
-                  - <strong>Starter (0€)</strong> : 1 dossier de candidature complet offert pour tester la solution.<br />
-                  - <strong>Pro (19€ TTC / mois)</strong> : Générations et régénérations illimitées, téléchargements PDF HD, scoring ATS complet.<br />
-                  - <strong>Executive (39€ TTC / mois)</strong> : Pack multi-profils, modules avancés et support prioritaire 7j/7.
+                  - <strong>Découverte (0€)</strong> : 20 swipes par jour, CV et lettre inclus pour chaque offre retenue.<br />
+                  - <strong>Pro (19€ TTC / mois)</strong> : Swipes illimités, CV et lettre inclus pour chaque offre retenue.
                 </p>
 
                 <h4 className="font-bold text-slate-900">3. Paiement Sécurisé & Facturation</h4>

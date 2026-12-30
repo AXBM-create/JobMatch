@@ -52,7 +52,7 @@ export const SendApplicationModal: React.FC<SendApplicationModalProps> = ({
           </div>
           <div>
             <h3 className="text-xl font-bold text-slate-900">Envoyer votre candidature</h3>
-            <p className="text-xs text-slate-500">Transmettez vos documents optimisés ou copiez le message d'accompagnement.</p>
+            <p className="text-xs text-slate-500">Transmettez vos documents ou copiez le message d'accompagnement.</p>
           </div>
         </div>
 
@@ -121,7 +121,6 @@ export const SendApplicationModal: React.FC<SendApplicationModalProps> = ({
                 <Paperclip className="w-4 h-4 text-slate-500" />
                 <span>Pièces jointes : <strong>CV_{resume.personalInfo.fullName.replace(/\s+/g, "_")}.pdf</strong> + <strong>Lettre.pdf</strong></span>
               </div>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-medium">{application.matchScore}% Match</span>
             </div>
 
             {/* Actions */}

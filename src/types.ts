@@ -64,11 +64,6 @@ export interface ApplicationResult {
     description?: string;
     url?: string;
   };
-  matchScore: number;
-  matchSummary: string;
-  matchedKeywords: string[];
-  missingKeywords: string[];
-  tailoringAdvice: string[];
   resume: ResumeData;
   coverLetter: CoverLetterData;
   language: "fr" | "en" | "es" | "de" | "it" | "pt";
@@ -118,12 +113,4 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export type ViewState = "landing" | "swipe" | "onboarding" | "dashboard" | "loading" | "editor" | "history" | "pricing" | "guides" | "ats-guide" | "long-tail-guide" | "pillar-guide" | "satellite-guide" | "not-found";
-
-/** Saisie conservée pour pouvoir réessayer après un échec de génération */
-export interface GenerationDraft {
-  candidate: CandidateFormInput;
-  job: JobFormInput;
-  options: { language: string; tone: string };
-  upload: { name: string | null; size: string | null };
-}
+export type ViewState = "landing" | "swipe" | "editor" | "pricing" | "not-found";

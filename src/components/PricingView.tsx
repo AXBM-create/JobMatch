@@ -25,9 +25,8 @@ import {
   ExternalLink
 } from "lucide-react";
 import { User } from "../firebase";
-import { UserProfile, SubscriptionPlan } from "../types";
+import { UserProfile } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
-import { SITE_URL } from "../seo/metadata";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { getExternalClientPortalUrl } from "../services/portalService";
 
@@ -35,22 +34,15 @@ interface PricingViewProps {
   onStartFree: () => void;
   user?: User | null;
   userProfile?: UserProfile | null;
-  onUpgradePlan?: (plan: SubscriptionPlan) => void;
-  onOpenAuth?: () => void;
-  onOpenLegalModal?: (tab: "cgv" | "privacy" | "mentions") => void;
 }
 
 export const PricingView: React.FC<PricingViewProps> = ({
   onStartFree,
   user,
   userProfile,
-  onUpgradePlan,
-  onOpenAuth,
-  onOpenLegalModal,
 }) => {
   const { t } = useLanguage();
   const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [loadingPlan, setLoadingPlan] = useState<string | null>(null);
   const [showCanceledBanner, setShowCanceledBanner] = useState(false);
 
   useEffect(() => {
@@ -69,41 +61,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
       document.body.appendChild(script);
     }
   }, []);
-
-  const handleSubscribe = async (plan: "pro" | "executive") => {
-    if (!user) {
-      if (onOpenAuth) onOpenAuth();
-      return;
-    }
-
-    setLoadingPlan(plan);
-    try {
-      const res = await fetch("/api/create-checkout-session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          planId: plan,
-          userId: user.uid,
-          userEmail: user.email,
-          billingCycle,
-          successUrl: `${SITE_URL}/onboarding?payment_success=true&plan={CHECKOUT_SESSION_ID}`,
-          cancelUrl: `${SITE_URL}/pricing?payment_canceled=true`,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        window.location.href = data.url;
-      } else {
-        if (onUpgradePlan) onUpgradePlan(plan);
-      }
-    } catch (e) {
-      console.error("Error initiating subscription:", e);
-      if (onUpgradePlan) onUpgradePlan(plan);
-    } finally {
-      setLoadingPlan(null);
-    }
-  };
 
   const currentPlan = userProfile?.plan || "starter";
 
@@ -176,8 +133,8 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
       </div>
 
-      {/* 3 Pricing Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-stretch mb-16">
+      {/* 2 formules */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto mb-16">
         
         {/* ================= CARD 1 : GRATUIT (STARTER) ================= */}
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col justify-between shadow-[0_2px_8px_rgba(0,0,0,0.04)] relative">
@@ -217,14 +174,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>{t("pricing_starter_f3")}</span>
               </li>
-              <li className="flex items-center gap-2.5 text-slate-400">
-                <X className="w-4 h-4 text-slate-300 shrink-0" />
-                <span>{t("pricing_starter_f4_no")}</span>
-              </li>
-              <li className="flex items-center gap-2.5 text-slate-400">
-                <X className="w-4 h-4 text-slate-300 shrink-0" />
-                <span>{t("pricing_starter_f5_no")}</span>
-              </li>
             </ul>
           </div>
 
@@ -237,7 +186,7 @@ export const PricingView: React.FC<PricingViewProps> = ({
         </div>
 
         {/* ================= CARD 2 : MENSUEL PRO (LE PLUS POPULAIRE) ================= */}
-        <div className="bg-[#1A3A5C] text-white rounded-2xl border-2 border-emerald-400 p-6 sm:p-8 flex flex-col justify-between shadow-[0_8px_30px_rgba(26,58,92,0.18)] relative scale-100 md:scale-105 z-10">
+        <div className="bg-[#1A3A5C] text-white rounded-2xl border-2 border-emerald-400 p-6 sm:p-8 flex flex-col justify-between shadow-[0_8px_30px_rgba(26,58,92,0.18)] relative">
           {/* Badge Populaire */}
           <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-xs flex items-center gap-1">
             <Star className="w-3 h-3 fill-current" />
@@ -282,14 +231,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
                 <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                 <span>{t("pricing_pro_f3")}</span>
               </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{t("pricing_pro_f4")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{t("pricing_pro_f5")}</span>
-              </li>
             </ul>
           </div>
 
@@ -304,63 +245,6 @@ export const PricingView: React.FC<PricingViewProps> = ({
           </div>
         </div>
 
-        {/* ================= CARD 3 : PACK CRÉDITS (EXECUTIVE) ================= */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col justify-between shadow-[0_2px_8px_rgba(0,0,0,0.04)] relative">
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {t("pricing_exec_cat")}
-              </span>
-              {currentPlan === "executive" && (
-                <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                  {t("pricing_current_plan")}
-                </span>
-              )}
-            </div>
-
-            <h3 className="text-xl font-bold text-[#1A3A5C] mb-1">{t("pricing_exec_title")}</h3>
-            <p className="text-xs text-[#6B7280] mb-4">
-              {t("pricing_exec_desc")}
-            </p>
-
-            <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-3xl sm:text-4xl font-extrabold text-[#1A3A5C]">{t("pricing_exec_price")}</span>
-              <span className="text-xs text-[#6B7280]">{t("pricing_exec_period")}</span>
-            </div>
-
-            {/* Features List */}
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-6 mb-8">
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_exec_f1")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_exec_f2")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_exec_f3")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_exec_f4")}</span>
-              </li>
-            </ul>
-          </div>
-
-          <button
-            onClick={() => handleSubscribe("executive")}
-            disabled={loadingPlan === "executive"}
-            className="w-full py-3 bg-white hover:bg-slate-50 text-[#1A3A5C] border border-[#1A3A5C] font-semibold text-xs sm:text-sm rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
-          >
-            {loadingPlan === "executive" ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <span>{t("pricing_exec_btn")}</span>
-            )}
-          </button>
-        </div>
       </div>
 
       {/* Mini FAQ Pricing */}

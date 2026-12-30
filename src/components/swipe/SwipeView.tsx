@@ -73,6 +73,18 @@ function load(): Saved {
   }
 }
 
+/** Garde dans "Mes matchs" les modifications faites dans l'éditeur. */
+export function replaceMatchApplication(previousId: string, application: ApplicationResult) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    if (!Array.isArray(saved.matches)) return;
+    saved.matches = saved.matches.map((m: Match) => (m.application?.id === previousId ? { ...m, application } : m));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (e) {
+    console.warn("Could not save the edited application", e);
+  }
+}
+
 const input =
   "w-full rounded-md border border-white/15 bg-white/[0.06] px-3.5 py-3 text-sm text-white placeholder-white/40 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400";
 const label = "block text-sm font-medium text-white/85 mb-1.5";
@@ -81,12 +93,15 @@ const primary =
 
 interface SwipeViewProps {
   isPaidUser: boolean;
+  /** Candidatures du compte, y compris celles créées sur un autre appareil */
+  savedApplications: ApplicationResult[];
+  onDeleteSaved: (id: string) => void;
   onOpenPricing: () => void;
   onApplicationReady: (application: ApplicationResult) => void;
   onOpenApplication: (application: ApplicationResult) => void;
 }
 
-export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, onOpenPricing, onApplicationReady, onOpenApplication }) => {
+export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplications, onDeleteSaved, onOpenPricing, onApplicationReady, onOpenApplication }) => {
   const { language } = useLanguage();
   const [data, setData] = useState<Saved>(load);
   const [step, setStep] = useState<Step>(() => (data.configured ? "deck" : "profile"));
@@ -254,6 +269,8 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, onOpenPricing,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextId]);
 
+  const matchedIds = new Set(data.matches.map((m) => m.application?.id));
+  const others = savedApplications.filter((a) => !matchedIds.has(a.id));
   const contractsCount = data.contracts.length;
   const visible = useMemo(() => offers.slice(0, 4), [offers]);
 
@@ -471,7 +488,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, onOpenPricing,
         {/* ----------------------------------------------------------------- Matchs */}
         {step === "matches" && (
           <div>
-            {data.matches.length === 0 && <p className="py-16 text-center text-white/65">Swipe une offre à droite : ta candidature se prépare ici.</p>}
+            {data.matches.length + others.length === 0 && <p className="py-16 text-center text-white/65">Swipe une offre à droite : ta candidature se prépare ici.</p>}
             {!data.candidate && data.matches.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 px-4 py-3 text-sm">
                 <span>Importe ton CV pour préparer tes candidatures.</span>
@@ -504,11 +521,30 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, onOpenPricing,
                     {m.offer.url && (
                       <a href={m.offer.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-sm bg-white text-[#141414] px-4 py-2.5">Postuler <ExternalLink className="w-3.5 h-3.5" /></a>
                     )}
-                    <button type="button" aria-label={`Retirer ${m.offer.title}`} onClick={() => patch({ matches: data.matches.filter((x) => x.offer.id !== m.offer.id) })} className="p-2 text-white/45 hover:text-rose-300 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                    <button type="button" aria-label={`Retirer ${m.offer.title}`} onClick={() => {
+                        patch({ matches: data.matches.filter((x) => x.offer.id !== m.offer.id) });
+                        if (m.application) onDeleteSaved(m.application.id);
+                      }} className="p-2 text-white/45 hover:text-rose-300 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
                   </div>
                 </li>
               ))}
             </ul>
+            {others.length > 0 && (
+              <section className="mt-10">
+                <h2 className="mb-3 text-lg font-bold">Enregistrées sur ton compte</h2>
+                <ul className="space-y-2">
+                  {others.map((a) => (
+                    <li key={a.id} className="flex items-center gap-3 rounded-xl border border-white/10 px-5 py-3.5">
+                      <button type="button" onClick={() => onOpenApplication(a)} className="flex-1 min-w-0 text-left cursor-pointer hover:text-emerald-400">
+                        <span className="font-semibold">{a.targetJob.title}</span>
+                        <span className="text-sm text-white/60">, {a.targetJob.company}</span>
+                      </button>
+                      <button type="button" aria-label={`Supprimer ${a.targetJob.title}`} onClick={() => onDeleteSaved(a.id)} className="p-2 text-white/45 hover:text-rose-300 cursor-pointer"><Trash2 className="w-4 h-4" /></button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
         )}
       </div>

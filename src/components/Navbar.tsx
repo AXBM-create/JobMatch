@@ -4,8 +4,8 @@
  */
 
 import React from "react";
-import { Sparkles, PlusCircle, LogOut, Menu, X, ExternalLink, UserCheck } from "lucide-react";
-import { ViewState, UserProfile } from "../types";
+import { Sparkles, LogOut, Menu, X, ExternalLink, UserCheck } from "lucide-react";
+import { ViewState } from "../types";
 import { User, signOut, auth } from "../firebase";
 import { Logo } from "./Logo";
 import { LanguageSelector } from "./LanguageSelector";
@@ -15,18 +15,14 @@ import { getExternalClientPortalUrl } from "../services/portalService";
 interface NavbarProps {
   currentView: ViewState;
   onNavigate: (view: ViewState) => void;
-  onNewApplication: () => void;
   user: User | null;
-  userProfile?: UserProfile | null;
   onOpenAuth: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ 
   currentView, 
   onNavigate, 
-  onNewApplication,
   user,
-  userProfile,
   onOpenAuth
 }) => {
   const { t } = useLanguage();
@@ -101,13 +97,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             {t("nav_swipe")}
           </button>
 
-          <button
-            onClick={() => handleNavClick("dashboard")}
-            id="nav-tab-dashboard"
-            className={linkClass(currentView === "dashboard" || currentView === "onboarding" || currentView === "editor")}
-          >
-            {t("nav_dashboard")}
-          </button>
 
           <button
             onClick={() => handleNavClick("landing", "how-it-works")}
@@ -125,13 +114,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             {t("nav_pricing")}
           </button>
 
-          <button
-            onClick={() => handleNavClick("guides")}
-            id="nav-tab-guides"
-            className={linkClass(currentView === "guides" || currentView === "ats-guide" || currentView === "long-tail-guide")}
-          >
-            Guides & Conseils ATS
-          </button>
 
           <button
             onClick={() => handleNavClick("landing", "faq")}
@@ -141,15 +123,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             {t("nav_faq")}
           </button>
 
-          {user && (
-            <button
-              onClick={() => handleNavClick("history")}
-              id="nav-tab-history"
-              className={linkClass(currentView === "history")}
-            >
-              {t("nav_history")}
-            </button>
-          )}
 
           {/* Lien vers l'espace client externe */}
           <a
@@ -250,12 +223,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             {t("nav_swipe")}
           </button>
           <button
-            onClick={() => handleNavClick("dashboard")}
-            className={mobileLinkClass}
-          >
-            {t("nav_dashboard")}
-          </button>
-          <button
             onClick={() => handleNavClick("landing", "how-it-works")}
             className={mobileLinkClass}
           >
@@ -266,9 +233,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={mobileLinkClass}
           >
             {t("nav_pricing")}
-          </button>
-          <button onClick={() => handleNavClick("guides")} className={mobileLinkClass}>
-            Guides & Conseils ATS
           </button>
           <button
             onClick={() => handleNavClick("landing", "faq")}
@@ -285,14 +249,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               className={`${mobileLinkClass} sm:hidden`}
             >
               {t("nav_login")}
-            </button>
-          )}
-          {user && (
-            <button
-              onClick={() => handleNavClick("history")}
-              className={mobileLinkClass}
-            >
-              {t("nav_history")}
             </button>
           )}
           <a

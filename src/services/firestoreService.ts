@@ -73,36 +73,6 @@ export async function updateUserProfile(userId: string, updates: Partial<UserPro
   }
 }
 
-export async function consumeUserCredit(userId: string, currentProfile?: UserProfile | null): Promise<{ success: boolean; newCredits: number }> {
-  if (!userId) return { success: false, newCredits: 0 };
-  
-  let profile = currentProfile;
-  if (!profile) {
-    profile = await getUserProfile(userId);
-  }
-
-  // If user is pro or executive, unlimited generations
-  if (profile.plan === "pro" || profile.plan === "executive") {
-    const newGenerationsCount = (profile.generationsCount || 0) + 1;
-    await updateUserProfile(userId, { generationsCount: newGenerationsCount });
-    return { success: true, newCredits: 9999 };
-  }
-
-  // Free starter plan
-  if (profile.creditsRemaining > 0) {
-    const newCredits = profile.creditsRemaining - 1;
-    const newGenerationsCount = (profile.generationsCount || 0) + 1;
-    await updateUserProfile(userId, {
-      creditsRemaining: newCredits,
-      generationsCount: newGenerationsCount,
-    });
-    return { success: true, newCredits };
-  }
-
-  return { success: false, newCredits: 0 };
-}
-
-
 export async function upgradeUserPlan(
   userId: string, 
   plan: SubscriptionPlan, 
@@ -151,11 +121,6 @@ export async function loadUserApplicationsFromFirestore(userId: string): Promise
         id: data.id || docSnap.id,
         createdAt: data.createdAt || new Date().toISOString(),
         targetJob: data.targetJob,
-        matchScore: data.matchScore,
-        matchSummary: data.matchSummary,
-        matchedKeywords: data.matchedKeywords || [],
-        missingKeywords: data.missingKeywords || [],
-        tailoringAdvice: data.tailoringAdvice || [],
         resume: data.resume,
         coverLetter: data.coverLetter,
         language: data.language || "fr",
