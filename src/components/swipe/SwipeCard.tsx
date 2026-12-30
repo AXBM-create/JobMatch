@@ -27,6 +27,7 @@ export const SourceLabel: React.FC<{ offer: MatchedOffer; className?: string }> 
         </a>
       </span>
     );
+  if (offer.source === "career-page") return <span className={base}>Page carrière de {offer.company}</span>;
   return <span className={base}>{offer.source === "france-travail" ? "Source : France Travail" : "Offre fictive"}</span>;
 };
 

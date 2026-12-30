@@ -1,4 +1,5 @@
-/** Sources d'offres. Chacune s'active quand ses identifiants sont présents sur le serveur. */
+/** Sources d'offres. Les pages carrières sont toujours actives ; les autres attendent leurs identifiants. */
+import { searchCareerPages } from "./careerPages.js";
 import { Contract, Country, JobOffer, JobPreferences, normalize } from "./jobMatching.js";
 
 const TIMEOUT_MS = 12000;
@@ -152,6 +153,7 @@ async function searchFranceTravail(prefs: JobPreferences): Promise<JobOffer[]> {
 }
 
 const SOURCES: { name: string; countries: Country[]; enabled: () => boolean; search: (p: JobPreferences) => Promise<JobOffer[]> }[] = [
+  { name: "career-pages", countries: ["fr", "ca"], enabled: () => true, search: searchCareerPages },
   {
     name: "france-travail",
     countries: ["fr"],

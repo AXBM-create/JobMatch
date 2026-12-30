@@ -7,10 +7,8 @@ export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
     define: {
-      // Offres fictives (signalées à l'écran) dans les aperçus Vercel, jamais en production
-      'import.meta.env.VITE_DEMO_OFFERS': JSON.stringify(
-        process.env.VITE_DEMO_OFFERS || (process.env.VERCEL_ENV === 'preview' ? '1' : ''),
-      ),
+      // Offres fictives (signalées à l'écran), uniquement sur demande
+      'import.meta.env.VITE_DEMO_OFFERS': JSON.stringify(process.env.VITE_DEMO_OFFERS || ''),
     },
     resolve: {
       alias: {

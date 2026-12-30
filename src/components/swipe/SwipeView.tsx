@@ -431,7 +431,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, onOpenPricing,
                   <button type="button" onClick={onOpenPricing} className={`${primary} mt-6`}>Swiper sans limite</button>
                 </Panel>
               ) : search === "loading" ? (
-                <Panel title="On cherche tes offres..."><Loader2 className="w-7 h-7 mx-auto animate-spin text-emerald-400" /></Panel>
+                <Panel title="On cherche tes offres..."><p className="mb-5">On parcourt les pages carrières des entreprises. La première recherche peut prendre quelques secondes.</p><Loader2 className="w-7 h-7 mx-auto animate-spin text-emerald-400" /></Panel>
               ) : search === "unavailable" ? (
                 <Panel title="Pas encore d'offres pour ce pays"><p>La recherche d'offres n'est pas encore ouverte ici. Tes préférences sont enregistrées.</p></Panel>
               ) : search === "error" ? (

@@ -1,10 +1,12 @@
 /** Offres normalisées, préférences du candidat et calcul de correspondance (sans IA, explicable). */
+import { canonicalTitle } from "./jobTitles.js";
+
 export type Country = "fr" | "ca";
 export type Contract = "permanent" | "fixed" | "temp" | "internship" | "freelance";
 
 export interface JobOffer {
   id: string;
-  source: "adzuna" | "france-travail" | "demo";
+  source: "career-page" | "adzuna" | "france-travail" | "demo";
   title: string;
   company: string;
   location: string;
@@ -52,7 +54,7 @@ const STOP_WORDS = new Set(["de", "du", "des", "la", "le", "les", "en", "et", "u
 export const normalize = (value: string) =>
   value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9+#.]+/g, " ").replace(/\.+(?=\s|$)/g, "").trim();
 
-const words = (value: string) => normalize(value).split(" ").filter((w) => w.length > 1 && !STOP_WORDS.has(w));
+const words = (value: string) => canonicalTitle(normalize(value)).split(" ").filter((w) => w.length > 1 && !STOP_WORDS.has(w));
 
 /** "infirmier" ~ "infirmière", "développeur" ~ "développeuse", "chef" ~ "cheffe" */
 const sameWord = (a: string, b: string) => {
