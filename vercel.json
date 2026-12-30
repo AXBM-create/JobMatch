@@ -81,6 +81,10 @@
   ],
   "rewrites": [
     {
+      "source": "/confidentialite",
+      "destination": "/api/index"
+    },
+    {
       "source": "/emploi",
       "destination": "/api/index"
     },

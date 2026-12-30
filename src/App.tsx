@@ -258,7 +258,7 @@ export default function App() {
         />
       )}
       {paywall && <Paywall reason={paywall} account={account} onChoose={(plan) => choosePlan(plan)} onClose={() => setPaywall(null)} />}
-      <LegalModal isOpen={legalModalTab !== null} initialTab={legalModalTab || "cgv"} onClose={() => setLegalModalTab(null)} />
+      <LegalModal key={legalModalTab || "closed"} isOpen={legalModalTab !== null} initialTab={legalModalTab || "cgv"} onClose={() => setLegalModalTab(null)} />
       {showRegenerateModal && currentApplication && (
         <RegenerateModal application={currentApplication} onClose={() => setShowRegenerateModal(false)} onRegenerateComplete={(a) => {
           handleUpdateApplication(a);

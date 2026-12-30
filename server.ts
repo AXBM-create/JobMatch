@@ -3,7 +3,7 @@ import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import { INDEXNOW_KEY, submitToIndexNow, PRIMARY_INDEXNOW_URLS } from "./src/services/indexNowService.js";
-import { findSeoPage, renderSeoPage } from "./lib/seoRender.js";
+import { findSeoPage, renderPrivacy, renderSeoPage } from "./lib/seoRender.js";
 import { verifyAuth, type AuthUser } from "./lib/authToken.js";
 import { createCheckout, createPortal, getAccount, getPaymentMode, getStripe, reserveApplication } from "./lib/billing.js";
 import { isPlanId } from "./lib/plans.js";
@@ -163,6 +163,11 @@ app.get(["/emploi", "/emploi/:slug", "/swipe-emploi"], async (req: Request, res:
   // Servie depuis le cache Vercel, rafraîchie en arrière-plan ; une page sans offres n'est gardée qu'une minute
   res.setHeader("Cache-Control", complete ? "public, max-age=0, s-maxage=21600, stale-while-revalidate=604800" : "public, max-age=0, s-maxage=60");
   return res.type("html").send(html);
+});
+
+app.get("/confidentialite", (_req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=86400");
+  res.type("html").send(renderPrivacy());
 });
 
 // Offres correspondant aux préférences du candidat

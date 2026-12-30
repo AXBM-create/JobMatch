@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { PRIVACY, PRIVACY_UPDATED } from "../../lib/privacy";
 import { X, Shield, FileText, Scale, Lock, CheckCircle2 } from "lucide-react";
 import { Logo } from "./Logo";
 
@@ -125,41 +126,24 @@ export const LegalModal: React.FC<LegalModalProps> = ({
           )}
 
           {activeTab === "privacy" && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
-                  Politique de Confidentialité & Conformité RGPD (UE 2016/679)
-                </h3>
-                <p className="text-slate-500 text-xs">Protection et traitement responsable de vos données professionnelles</p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                  <h5 className="font-bold text-slate-900 text-xs mb-1">🔒 Chiffrement End-to-End</h5>
-                  <p className="text-xs text-slate-500">Toutes les données de CV et informations personnelles sont chiffrées en transit (SSL/TLS 256-bit) et au repos sur Google Cloud.</p>
-                </div>
-                <div className="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-                  <h5 className="font-bold text-slate-900 text-xs mb-1">🚫 Aucune Revente</h5>
-                  <p className="text-xs text-slate-500">Vos CVs et coordonnées ne sont jamais vendus, loués ou partagés à des tiers ni utilisés pour de la publicité ciblée.</p>
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <h4 className="font-bold text-slate-900">1. Données Collectées</h4>
-                <p>
-                  Nous collectons uniquement les informations strictement nécessaires à la génération de vos candidatures : nom, email, parcours professionnel, compétences et détails des offres ciblées.
-                </p>
-
-                <h4 className="font-bold text-slate-900">2. Vos Droits (Droit d'accès, rectification et effacement)</h4>
-                <p>
-                  Conformément au RGPD, vous disposez à tout moment d'un droit d'accès, de modification et de suppression complète de l'ensemble de vos candidatures et de votre compte en un simple clic.
-                </p>
-
-                <h4 className="font-bold text-slate-900">3. Contact Délégué à la Protection des Données (DPO)</h4>
-                <p>
-                  Pour toute demande relative à vos données personnelles : <strong>dpo@jobmatch.pro</strong>.
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">Politique de confidentialité</h3>
+                <p className="text-slate-500 text-xs">
+                  Mise à jour le {PRIVACY_UPDATED}. <a href="/confidentialite" className="underline">Ouvrir la page</a>
                 </p>
               </div>
+              {PRIVACY.map((section) => (
+                <section key={section.title} className="space-y-2">
+                  <h4 className="font-bold text-slate-900">{section.title}</h4>
+                  {section.text?.map((t) => <p key={t} className="break-words">{t}</p>)}
+                  {section.list && (
+                    <ul className="list-disc pl-5 space-y-1">
+                      {section.list.map((l) => <li key={l}>{l}</li>)}
+                    </ul>
+                  )}
+                </section>
+              ))}
             </div>
           )}
 

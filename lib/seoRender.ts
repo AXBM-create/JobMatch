@@ -1,6 +1,8 @@
 /** Rendu HTML des pages /emploi côté serveur : tout le contenu est lisible sans JavaScript. */
 import { collectCareerOffers } from "./careerPages.js";
 import { matchOffer, normalize, type Country, type JobOffer } from "./jobMatching.js";
+import { ADSENSE_CLIENT } from "./adsense.js";
+import { PRIVACY, PRIVACY_UPDATED } from "./privacy.js";
 import { SEO_HUB, SEO_PAGES, type SeoPage } from "./seoPages.js";
 
 const SITE = "https://www.jobmatch.company";
@@ -97,6 +99,8 @@ export async function renderSeoPage(page: SeoPage, timeoutMs = 20000): Promise<{
   const complete = !needsOffers || offers !== null;
   const shown = offers ? pickVaried(offers) : [];
   const indexable = !offers || offers.length >= MIN_OFFERS_TO_INDEX;
+  // Pas d'annonce sur une page sans offre : Google l'interdit sur les pages vides
+  const ads = indexable && (isHub || page.kind === "guide" || shown.length > 0);
   const cta = swipeLink(page);
   const url = SITE + page.path;
   const roles = SEO_PAGES.filter((p) => p.kind === "role");
@@ -124,7 +128,8 @@ export async function renderSeoPage(page: SeoPage, timeoutMs = 20000): Promise<{
 <meta property="og:type" content="website"><meta property="og:site_name" content="JobMatch"><meta property="og:locale" content="fr_FR"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
 <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, "\\u003c")}</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-BMNVDSLKPM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-BMNVDSLKPM')</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BMNVDSLKPM"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500,region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']});gtag('js',new Date());gtag('config','G-BMNVDSLKPM')</script>
+${ads ? `<meta name="google-adsense-account" content="${ADSENSE_CLIENT}"><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>` : ""}
 <style>${CSS}</style></head><body>
 <header><div class="w"><a class="brand" href="/">JobMatch</a><a class="btn s" data-cta="haut" href="${esc(cta)}">Voir mes offres</a></div></header>
 <main class="w"><nav class="crumbs" aria-label="Fil d'Ariane">${crumbs.map(([name, path], i) => (i < crumbs.length - 1 ? `<a href="${path}">${esc(name)}</a> / ` : `<span aria-current="page">${esc(name)}</span>`)).join("")}</nav>
@@ -136,8 +141,23 @@ ${isHub ? `<div class="big" style="margin:48px 0"><h2>Par métier</h2>${linkList
     .join("")}</article>
 <div class="end"><h2>Laisse les offres venir à toi</h2><p>Importe ton CV, choisis tes critères et swipe. Pour tes 3 premières offres gardées, le CV et la lettre sont offerts : relis-les, puis postule.</p><a class="btn" data-cta="bas" href="${esc(cta)}">Commencer gratuitement</a></div>
 ${isHub ? "" : `<nav class="more" aria-label="Autres pages"><h2>Offres par métier</h2>${linkList(roles, page.path)}<h2>Offres par ville</h2>${linkList(cities, page.path)}${page.kind === "guide" ? "" : `<h2>Guide</h2>${linkList(guides, page.path)}`}</nav>`}
-</main><footer><div class="w"><a href="/">Accueil</a><a href="/emploi">Offres d'emploi</a><a href="/swipe-emploi">Mode d'emploi</a><a href="/pricing">Tarifs</a></div></footer>
+</main><footer><div class="w"><a href="/">Accueil</a><a href="/emploi">Offres d'emploi</a><a href="/swipe-emploi">Mode d'emploi</a><a href="/pricing">Tarifs</a><a href="/confidentialite">Confidentialité</a></div></footer>
 <script>document.addEventListener('click',function(e){var a=e.target.closest('[data-cta]');if(a)gtag('event','cta_offres',{emplacement:a.dataset.cta,page:location.pathname})})</script>
 </body></html>`;
   return { html, complete };
+}
+
+/** Politique de confidentialité, avec sa propre adresse. */
+export function renderPrivacy(): string {
+  const link = (t: string) => esc(t).replace(/https:\/\/[^\s<]+/g, (u) => `<a href="${u}" rel="noopener">${u}</a>`);
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Politique de confidentialité | JobMatch</title><meta name="description" content="Quelles données JobMatch utilise, pourquoi, qui les reçoit et comment exercer tes droits.">
+<link rel="canonical" href="${SITE}/confidentialite">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+<style>${CSS} article{padding-bottom:30px}article a{overflow-wrap:anywhere}</style></head><body>
+<header><div class="w"><a class="brand" href="/">JobMatch</a></div></header>
+<main class="w"><h1>Politique de confidentialité</h1><p class="note" style="margin-bottom:40px">Mise à jour le ${PRIVACY_UPDATED}</p>
+<article>${PRIVACY.map((s) => `<section><h2>${esc(s.title)}</h2>${(s.text || []).map((t) => `<p>${link(t)}</p>`).join("")}${s.list ? `<ul>${s.list.map((l) => `<li>${link(l)}</li>`).join("")}</ul>` : ""}</section>`).join("")}</article>
+</main><footer><div class="w"><a href="/">Accueil</a><a href="/emploi">Offres d'emploi</a><a href="/pricing">Tarifs</a></div></footer></body></html>`;
 }
