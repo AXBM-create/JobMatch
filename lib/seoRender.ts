@@ -18,6 +18,10 @@ export const findSeoPage = (path: string): SeoPage | undefined => {
 
 type Listed = JobOffer & { country: Country };
 
+/** Sur une page de ville, les postes sur place passent avant le télétravail. */
+const isLocal = (offer: JobOffer, page: SeoPage) =>
+  Boolean(page.city) && normalize(offer.location).includes(normalize(page.city!)) && !/remote|teletravail/.test(normalize(offer.location));
+
 /** Offres d'une page ; null si les pages carrières ne répondent pas à temps. */
 async function offersFor(page: SeoPage): Promise<Listed[] | null> {
   const countries: Country[] = page.country ? [page.country] : ["fr", "ca"];
@@ -30,7 +34,7 @@ async function offersFor(page: SeoPage): Promise<Listed[] | null> {
         const match = matchOffer(offer, { titles: page.titles, country: offer.country, city: "", radiusKm: 25, contracts: [], remoteOnly: false, excluded: [], skills: [] });
         return match?.reasons[0].status === "yes";
       })
-      .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+      .sort((a, b) => Number(isLocal(b, page)) - Number(isLocal(a, page)) || b.publishedAt.localeCompare(a.publishedAt))
   );
   const mixed: Listed[] = [];
   for (let i = 0; i < Math.max(...kept.map((l) => l.length)); i++) kept.forEach((l) => l[i] && mixed.push(l[i]));
@@ -106,9 +110,9 @@ export async function renderSeoPage(page: SeoPage, timeoutMs = 20000): Promise<{
   };
 
   const jobs = shown.length
-    ? `<section class="jobs" aria-labelledby="offres"><h2 id="offres">${offers!.length} offre${offers!.length > 1 ? "s" : ""} ouverte${offers!.length > 1 ? "s" : ""} en ce moment</h2><ul>${shown
+    ? `<section class="jobs" aria-labelledby="offres"><h2 id="offres">${offers!.length} offre${offers!.length > 1 ? "s" : ""} ouverte${offers!.length > 1 ? "s" : ""} ${page.city ? `à ${esc(page.city)} ou en télétravail` : "en ce moment"}</h2><ul>${shown
         .map((o) => `<li><a href="${esc(o.url)}" rel="noopener" target="_blank"><b>${esc(o.title)}</b><span>${esc(o.company)}</span><i>${esc(o.location)}</i></a></li>`)
-        .join("")}</ul>${offers!.length > shown.length ? `<p class="note">Une sélection parmi les plus récentes. Les autres sont dans la recherche par swipe.</p>` : ""}</section>`
+        .join("")}</ul>${offers!.length > shown.length ? `<p class="note">Une sélection de ces offres. Les autres sont dans la recherche par swipe.</p>` : ""}</section>`
     : needsOffers && offers
       ? `<section class="jobs"><h2>Peu d'offres en ce moment</h2><p class="note">Aucune annonce ne correspond aujourd'hui. Essaie un autre métier ou une autre ville.</p></section>`
       : `<div style="height:44px"></div>`;
