@@ -2,12 +2,17 @@
  * Droits et compteurs des utilisateurs. Stripe est la seule source de vérité :
  * l'accès payant est lu dans les abonnements et paiements, les compteurs sont
  * gardés dans les métadonnées du client Stripe. Le navigateur ne peut rien modifier.
+ *
+ * Le compte Stripe est partagé avec une autre activité : tout ce qui appartient à
+ * JobMatch porte des métadonnées (firebaseUid, planId, app), et le reste est ignoré.
  */
 import Stripe from "stripe";
 import type { AuthUser } from "./authToken.js";
 import { FREE_APPLICATIONS, PLANS, type Account, type PlanId } from "./plans.js";
 
 const DAY = 86400;
+/** Affiché sur les paiements JobMatch à la place du nom du compte Stripe. */
+const BRAND = { name: "JobMatch", statement: "JOBMATCH", button: "#10b981", background: "#141414" };
 let client: Stripe | null = null;
 
 export function getStripe(): Stripe | null {
@@ -40,15 +45,6 @@ async function getCustomer(stripe: Stripe, user: AuthUser): Promise<Stripe.Custo
     const uid = user.uid.replace(/[^\w-]/g, "");
     customer = (await stripe.customers.search({ query: `metadata['firebaseUid']:'${uid}'`, limit: 1 })).data.find((c) => c.metadata.firebaseUid === user.uid);
   }
-  if (!customer && user.emailVerified) {
-    // Abonné avec l'ancien bouton de paiement : rattaché seulement si l'e-mail est prouvé
-    for (const candidate of sameEmail.filter((c) => !c.metadata.firebaseUid)) {
-      const subscriptions = await stripe.subscriptions.list({ customer: candidate.id, status: "all", limit: 10 });
-      if (!subscriptions.data.some(isRunning)) continue;
-      customer = await stripe.customers.update(candidate.id, { metadata: { firebaseUid: user.uid } });
-      break;
-    }
-  }
   customer ??= await stripe.customers.create(
     { ...(user.email ? { email: user.email } : {}), metadata: { firebaseUid: user.uid, app: "jobmatch" } },
     { idempotencyKey: `jobmatch-customer-${user.uid}` }
@@ -58,7 +54,7 @@ async function getCustomer(stripe: Stripe, user: AuthUser): Promise<Stripe.Custo
 }
 
 /** past_due : Stripe relance encore la carte, on ne coupe pas l'accès tout de suite. */
-const isRunning = (s: Stripe.Subscription) => ["active", "trialing", "past_due"].includes(s.status);
+const isRunning = (s: Stripe.Subscription) => Boolean(s.metadata?.planId && s.metadata.firebaseUid) && ["active", "trialing", "past_due"].includes(s.status);
 
 interface State {
   account: Account;
@@ -165,7 +161,8 @@ async function getPriceId(stripe: Stripe, planId: PlanId): Promise<string> {
       currency: "eur",
       unit_amount: plan.amount,
       lookup_key: key,
-      product_data: { name: plan.name },
+      // Libellé du relevé bancaire pour les abonnements
+      product_data: { name: plan.name, statement_descriptor: BRAND.statement, metadata: { app: "jobmatch" } },
       ...(plan.months ? { recurring: { interval: "month", interval_count: plan.months } } : {}),
     },
     { idempotencyKey: `price-${key}` }
@@ -185,9 +182,10 @@ export async function createCheckout(stripe: Stripe, user: AuthUser, planId: Pla
     client_reference_id: user.uid,
     line_items: [{ price: await getPriceId(stripe, planId), quantity: 1 }],
     allow_promotion_codes: true,
+    branding_settings: { display_name: BRAND.name, button_color: BRAND.button, background_color: BRAND.background },
     locale: locale as Stripe.Checkout.SessionCreateParams.Locale,
     metadata,
-    ...(recurring ? { subscription_data: { metadata } } : { payment_intent_data: { metadata } }),
+    ...(recurring ? { subscription_data: { metadata } } : { payment_intent_data: { metadata, statement_descriptor_suffix: BRAND.statement } }),
     success_url: `${siteUrl}/swipe?paiement=ok`,
     cancel_url: `${siteUrl}/pricing?paiement=annule`,
   });
@@ -197,10 +195,13 @@ export async function createCheckout(stripe: Stripe, user: AuthUser, planId: Pla
 /** Espace Stripe : factures, carte, résiliation. */
 export async function createPortal(stripe: Stripe, user: AuthUser, siteUrl: string): Promise<string> {
   const customer = await getCustomer(stripe, user);
-  const existing = await stripe.billingPortal.configurations.list({ active: true, limit: 1 });
+  const existing = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
   const configuration =
-    existing.data[0] ??
+    existing.data.find((c) => c.metadata?.app === "jobmatch") ??
     (await stripe.billingPortal.configurations.create({
+      name: "JobMatch",
+      metadata: { app: "jobmatch" },
+      business_profile: { headline: "JobMatch : ton abonnement et tes factures" },
       features: {
         invoice_history: { enabled: true },
         payment_method_update: { enabled: true },
