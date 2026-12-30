@@ -408,7 +408,8 @@ type ModelStep = { model: string; thinkingLevel: ThinkingLevel; timeoutMs: numbe
 const FLASH = (timeoutMs: number): ModelStep => ({ model: "gemini-3.8-flash", thinkingLevel: ThinkingLevel.LOW, timeoutMs });
 const FLASH_LITE = (timeoutMs: number): ModelStep => ({ model: "gemini-3.5-flash-lite", thinkingLevel: ThinkingLevel.MINIMAL, timeoutMs });
 
-const WRITING_MODELS = [FLASH(32000), FLASH_LITE(20000)];
+// Mesuré en ligne : Flash-Lite rédige en 4 s environ, Flash dépassait 32 s
+const WRITING_MODELS = [FLASH_LITE(22000), FLASH(30000)];
 const EXTRACTION_MODELS = [FLASH_LITE(22000), FLASH(30000)];
 
 async function generateWithModelFallback(

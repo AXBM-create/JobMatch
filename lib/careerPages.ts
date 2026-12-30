@@ -31,7 +31,7 @@ export const BOARDS: Board[] = [
 const CACHE_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 12000;
 const MAX_DESCRIPTION = 6000;
-const PARALLEL = 16;
+const PARALLEL = 30;
 /** Annonces Greenhouse dont on va chercher le texte complet à chaque recherche */
 const MAX_DETAILS = 40;
 
@@ -70,6 +70,14 @@ export function inCity(offer: Pick<JobOffer, "location" | "remote">, city: strin
   return places.some((p) => names.some((n) => ` ${p} `.includes(` ${n} `))) || (offer.remote === true && places.some((p) => /\b(remote|teletravail)\b/.test(p)));
 }
 
+/** Au plus deux lieux à l'écran, en commençant par la ville demandée. */
+export function shortLocation(offer: Pick<JobOffer, "location" | "remote">, city: string): string {
+  const places = [...new Set(offer.location.split(" • "))];
+  const near = places.filter((p) => city && inCity({ location: p, remote: offer.remote }, city));
+  const sorted = [...near, ...places.filter((p) => !near.includes(p))];
+  return sorted.slice(0, 2).join(" • ") + (sorted.length > 2 ? ` + ${sorted.length - 2} autre${sorted.length > 3 ? "s" : ""}` : "");
+}
+
 // --- Lecture des annonces -----------------------------------------------------------
 const decodeEntities = (value: string) =>
   value
@@ -99,7 +107,7 @@ export function contractFrom(title: string, commitment = ""): Contract | undefin
   if (/\b(freelance|contractor)\b/.test(`${t} ${c}`)) return "freelance";
   if (/\b(interim)\b/.test(`${t} ${c}`)) return "temp";
   if (/\b(cdi|permanent)\b/.test(`${t} ${c}`)) return "permanent";
-  if (/\b(cdd|fixed term|temporary|contract|maternity cover)\b/.test(c) || /\b(cdd|fixed term|maternity cover)\b/.test(t)) return "fixed";
+  if (/\b(cdd|fixed term|temporary|contract|maternity cover)\b/.test(c) || /\b(cdd|fixed term|short term contract|maternity cover)\b/.test(t)) return "fixed";
   return undefined; // "temps plein" ne dit rien du type de contrat
 }
 
@@ -150,6 +158,9 @@ export function parseBoard(board: Board, data: any): CareerOffer[] {
       };
     }
 
+    // Certaines annonces listent toutes leurs villes dans un seul champ
+    places = places.flatMap((p) => p.split(/;/)).map((p) => p.trim()).filter(Boolean);
+
     // Le pays fourni par l'outil prime ; sinon on le déduit du lieu
     const declared = board.ats === "lever" ? job.country : board.ats === "ashby" ? job.address?.postalAddress?.addressCountry : "";
     const byPlace = (country: Country) => places.filter((p) => countryOf([p]) === country);
@@ -168,7 +179,7 @@ export function parseBoard(board: Board, data: any): CareerOffer[] {
         id: `${board.ats}-${board.id}-${job.id}-${country}`,
         source: "career-page",
         company: board.name,
-        location: (local.length ? local : places.slice(0, 1)).map((p) => p.trim()).slice(0, 3).join(" • "),
+        location: (local.length ? local : places.slice(0, 1)).map((p) => p.trim()).join(" • "),
         partial: !offer.description,
         remote,
         currency,
@@ -246,7 +257,8 @@ export async function searchCareerPages(prefs: JobPreferences): Promise<JobOffer
   if (details.size > 2000) details.clear();
 
   return candidates
-    .map(({ country: _country, detailUrl, ...offer }) => {
+    .map(({ country: _country, detailUrl, ...full }) => {
+      const offer = { ...full, location: shortLocation(full, prefs.city) };
       const description = detailUrl ? details.get(detailUrl) : undefined;
       return description ? { ...offer, description, partial: false } : offer;
     })

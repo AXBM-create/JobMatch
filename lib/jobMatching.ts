@@ -91,11 +91,15 @@ export function matchOffer(offer: JobOffer, prefs: JobPreferences): MatchedOffer
 
   // Métier : 50 points
   const titleWords = words(offer.title);
+  // "Partnership Manager - Accountant Sector" n'est pas un poste de comptable :
+  // un mot trouvé seulement après le premier séparateur compte pour moitié
+  const mainWords = words(offer.title.split(/\s[-–—|]\s|[,(:]/)[0]);
   const titleFit = Math.max(
     0,
     ...prefs.titles.map((title) => {
       const wanted = words(title);
-      return wanted.length ? wanted.filter((w) => titleWords.some((t) => sameWord(w, t))).length / wanted.length : 0;
+      const value = (w: string) => (mainWords.some((t) => sameWord(w, t)) ? 1 : titleWords.some((t) => sameWord(w, t)) ? 0.5 : 0);
+      return wanted.length ? wanted.reduce((sum, w) => sum + value(w), 0) / wanted.length : 0;
     })
   );
   earned += 50 * titleFit;
@@ -154,7 +158,8 @@ export function rankOffers(offers: JobOffer[], prefs: JobPreferences): MatchedOf
   const seen = new Set<string>();
   return offers
     .filter((offer) => {
-      const key = normalize(`${offer.title}|${offer.company}|${offer.location}`);
+      // Une même annonce publiée ville par ville sur une page carrière ne sort qu'une fois
+      const key = normalize(`${offer.title}|${offer.company}|${offer.source === "career-page" ? "" : offer.location}`);
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
