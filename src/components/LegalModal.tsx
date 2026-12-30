@@ -85,13 +85,13 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1">
                   Conditions Générales de Vente et d'Utilisation (CGV / CGU)
                 </h3>
-                <p className="text-slate-500 text-xs">Dernière mise à jour : 24 Août 2026</p>
+                <p className="text-slate-500 text-xs">Dernière mise à jour : 30 décembre 2026</p>
               </div>
 
               <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
                 <p className="text-xs text-emerald-900">
-                  <strong>Garantie Sérénité :</strong> Tous les abonnements payants bénéficient d'un droit de rétractation de 14 jours et sont sans engagement de durée, résiliables en 1 clic depuis votre espace.
+                  <strong>Garantie Sérénité :</strong> Tous les abonnements payants bénéficient d'un droit de rétractation de 14 jours et sont sans engagement de durée, résiliables depuis la page Tarifs.
                 </p>
               </div>
 
@@ -103,8 +103,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
                 <h4 className="font-bold text-slate-900">2. Formules d'Abonnement et Tarifs</h4>
                 <p>
-                  - <strong>Découverte (0€)</strong> : 20 swipes par jour, CV et lettre inclus pour chaque offre retenue.<br />
-                  - <strong>Pro (19€ TTC / mois)</strong> : Swipes illimités, CV et lettre inclus pour chaque offre retenue.
+                  - <strong>Découverte (0€)</strong> : 20 swipes par jour et 3 candidatures offertes au total.<br />
+                  - <strong>Pass 7 jours (9,90 € TTC, paiement unique)</strong> : swipes illimités et 25 candidatures. Le pass ne se renouvelle pas.<br />
+                  - <strong>Pro mensuel (19,90 € TTC / mois)</strong> : swipes illimités et 100 candidatures par mois.<br />
+                  - <strong>Pro 3 mois (39,90 € TTC tous les 3 mois)</strong> : swipes illimités et 100 candidatures par mois.<br />
+                  Une candidature correspond à un CV et une lettre préparés pour une offre. Refaire une candidature avec l'IA compte comme une nouvelle candidature. Les abonnements Pro se renouvellent automatiquement jusqu'à leur résiliation.
                 </p>
 
                 <h4 className="font-bold text-slate-900">3. Paiement Sécurisé & Facturation</h4>

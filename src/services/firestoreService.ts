@@ -3,7 +3,6 @@ import {
   collection, 
   doc, 
   setDoc, 
-  getDoc,
   getDocs, 
   query, 
   where, 
@@ -11,85 +10,7 @@ import {
   deleteDoc, 
   serverTimestamp 
 } from "../firebase";
-import { ApplicationResult, UserProfile, SubscriptionPlan, SubscriptionStatus } from "../types";
-
-export async function getUserProfile(userId: string, email?: string, displayName?: string): Promise<UserProfile> {
-  const defaultProfile: UserProfile = {
-    userId,
-    email: email || "",
-    displayName: displayName || "",
-    plan: "starter",
-    subscriptionStatus: "free",
-    creditsRemaining: 1, // 1 free application
-    generationsCount: 0,
-    createdAt: new Date().toISOString(),
-  };
-
-  if (!userId) return defaultProfile;
-
-  try {
-    const docRef = doc(db, "users", userId);
-    const docSnap = await getDoc(docRef);
-
-    if (docSnap.exists()) {
-      const data = docSnap.data();
-      return {
-        userId,
-        email: data.email || email || "",
-        displayName: data.displayName || displayName || "",
-        plan: (data.plan as SubscriptionPlan) || "starter",
-        subscriptionStatus: (data.subscriptionStatus as SubscriptionStatus) || "free",
-        creditsRemaining: typeof data.creditsRemaining === "number" ? data.creditsRemaining : 1,
-        generationsCount: data.generationsCount || 0,
-        stripeCustomerId: data.stripeCustomerId,
-        stripeSubscriptionId: data.stripeSubscriptionId,
-        currentPeriodEnd: data.currentPeriodEnd,
-        createdAt: data.createdAt || new Date().toISOString(),
-      };
-    } else {
-      // Initialize profile in Firestore
-      await setDoc(docRef, {
-        ...defaultProfile,
-        updatedAt: serverTimestamp(),
-      });
-      return defaultProfile;
-    }
-  } catch (error) {
-    console.error("Error getting user profile from Firestore:", error);
-    return defaultProfile;
-  }
-}
-
-export async function updateUserProfile(userId: string, updates: Partial<UserProfile>): Promise<void> {
-  if (!userId) return;
-  try {
-    const docRef = doc(db, "users", userId);
-    await setDoc(docRef, {
-      ...updates,
-      updatedAt: serverTimestamp(),
-    }, { merge: true });
-  } catch (error) {
-    console.error("Error updating user profile in Firestore:", error);
-  }
-}
-
-export async function upgradeUserPlan(
-  userId: string, 
-  plan: SubscriptionPlan, 
-  stripeCustomerId?: string, 
-  stripeSubscriptionId?: string
-): Promise<void> {
-  if (!userId) return;
-  const updates: Partial<UserProfile> = {
-    plan,
-    subscriptionStatus: "active",
-    creditsRemaining: plan === "starter" ? 1 : 99999,
-  };
-  if (stripeCustomerId) updates.stripeCustomerId = stripeCustomerId;
-  if (stripeSubscriptionId) updates.stripeSubscriptionId = stripeSubscriptionId;
-
-  await updateUserProfile(userId, updates);
-}
+import { ApplicationResult } from "../types";
 
 export async function saveApplicationToFirestore(userId: string, application: ApplicationResult) {
   if (!userId) return;

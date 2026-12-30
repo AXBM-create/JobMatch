@@ -96,21 +96,4 @@ export interface JobFormInput {
   jobUrl: string;
 }
 
-export type SubscriptionPlan = "starter" | "pro" | "executive";
-export type SubscriptionStatus = "active" | "free" | "trialing" | "canceled" | "past_due";
-
-export interface UserProfile {
-  userId: string;
-  email: string;
-  displayName?: string;
-  plan: SubscriptionPlan;
-  subscriptionStatus: SubscriptionStatus;
-  creditsRemaining: number;
-  generationsCount: number;
-  stripeCustomerId?: string;
-  stripeSubscriptionId?: string;
-  currentPeriodEnd?: string;
-  createdAt: string;
-}
-
 export type ViewState = "landing" | "swipe" | "editor" | "pricing" | "not-found";

@@ -9,10 +9,11 @@ import { ApplicationResult, CandidateFormInput } from "../../types";
 import { DEMO_OFFERS } from "../../data/demoOffers";
 import { parseCvFile } from "../../utils/cvUpload";
 import { requestApplication, splitList } from "../../utils/application";
+import { FREE_APPLICATIONS, FREE_SWIPES_PER_DAY, type Account } from "../../../lib/plans";
+import { ApiError } from "../../utils/api";
+import type { PaywallReason } from "../Paywall";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { SourceLabel, SwipeCard, formatSalary } from "./SwipeCard";
-
-export const FREE_SWIPES_PER_DAY = 20;
 
 const STORAGE_KEY = "jobmatch_swipe_v1";
 // @ts-ignore : valeur remplacée à la compilation (vite.config.ts)
@@ -21,7 +22,7 @@ const DEMO = import.meta.env.VITE_DEMO_OFFERS === "1";
 type Step = "profile" | "preferences" | "deck" | "matches";
 interface Match {
   offer: MatchedOffer;
-  status: "waiting" | "generating" | "ready" | "failed" | "no-cv";
+  status: "waiting" | "generating" | "ready" | "failed" | "no-cv" | "no-account" | "locked";
   application?: ApplicationResult;
 }
 interface Saved {
@@ -106,16 +107,19 @@ const primary =
   "inline-flex items-center justify-center gap-2 rounded-sm bg-emerald-500 hover:bg-emerald-400 px-6 py-3.5 text-sm font-bold text-[#0a0a0a] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed";
 
 interface SwipeViewProps {
-  isPaidUser: boolean;
+  signedIn: boolean;
+  account: Account | null;
   /** Candidatures du compte, y compris celles créées sur un autre appareil */
   savedApplications: ApplicationResult[];
   onDeleteSaved: (id: string) => void;
-  onOpenPricing: () => void;
+  onPaywall: (reason: PaywallReason) => void;
+  onNeedAccount: () => void;
+  onAccountChange: () => void;
   onApplicationReady: (application: ApplicationResult) => void;
   onOpenApplication: (application: ApplicationResult) => void;
 }
 
-export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplications, onDeleteSaved, onOpenPricing, onApplicationReady, onOpenApplication }) => {
+export const SwipeView: React.FC<SwipeViewProps> = ({ signedIn, account, savedApplications, onDeleteSaved, onPaywall, onNeedAccount, onAccountChange, onApplicationReady, onOpenApplication }) => {
   const { language } = useLanguage();
   const [data, setData] = useState<Saved>(load);
   const [step, setStep] = useState<Step>(() => (criteriaFromUrl() ? (data.candidate ? "preferences" : "profile") : data.configured ? "deck" : "profile"));
@@ -138,6 +142,11 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
     }
   }, [data]);
 
+  const isPaidUser = Boolean(account && account.plan !== "free");
+  const left = account?.applicationsLeft;
+  // La fenêtre ne s'ouvre d'elle-même qu'une fois par visite : on peut continuer à swiper
+  const prompted = useRef({ account: false, applications: false });
+  const afterSignIn = useRef<string | null>(null);
   const usedToday = data.swipes.day === today() ? data.swipes.count : 0;
   const remaining = isPaidUser ? Infinity : Math.max(0, FREE_SWIPES_PER_DAY - usedToday);
 
@@ -225,13 +234,22 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
     (direction: "left" | "right") => {
       if (!current || exit || remaining <= 0) return;
       setExit({ id: current.id, direction });
+      const status: Match["status"] = !data.candidate ? "no-cv" : !signedIn ? "no-account" : left === 0 ? "locked" : "waiting";
+      if (direction === "right" && status === "no-account" && !prompted.current.account) {
+        prompted.current.account = true;
+        afterSignIn.current = current.id;
+        onNeedAccount();
+      } else if (direction === "right" && status === "locked" && !prompted.current.applications) {
+        prompted.current.applications = true;
+        onPaywall("applications");
+      }
       setData((d) => ({
         ...d,
         seen: [...d.seen, current.id].slice(-2000),
         swipes: { day: today(), count: (d.swipes.day === today() ? d.swipes.count : 0) + 1 },
         matches:
           direction === "right"
-            ? [{ offer: current, status: d.candidate ? "waiting" : "no-cv" }, ...d.matches]
+            ? [{ offer: current, status }, ...d.matches]
             : d.matches,
       }));
       window.setTimeout(() => {
@@ -239,7 +257,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
         setExit(null);
       }, 280);
     },
-    [current, exit, remaining]
+    [current, exit, remaining, data.candidate, signedIn, left, onNeedAccount, onPaywall]
   );
 
   useEffect(() => {
@@ -280,13 +298,43 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
       .then((application) => {
         setMatch(offer.id, { status: "ready", application });
         onApplicationReady(application);
+        onAccountChange();
       })
       .catch((e) => {
-        console.error("Generation failed", e);
-        setMatch(offer.id, { status: "failed" });
+        const code = e instanceof ApiError ? e.code : "";
+        if (code === "LIMIT_REACHED") {
+          setMatch(offer.id, { status: "locked" });
+          onAccountChange();
+          if (!prompted.current.applications) onPaywall("applications");
+          prompted.current.applications = true;
+        } else if (code === "AUTH_REQUIRED") {
+          setMatch(offer.id, { status: "no-account" });
+        } else {
+          console.error("Generation failed", e);
+          setMatch(offer.id, { status: "failed" });
+        }
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nextId]);
+
+  // L'offre qui a demandé la connexion est préparée dès que le compte est ouvert
+  useEffect(() => {
+    if (!signedIn || !afterSignIn.current) return;
+    setMatch(afterSignIn.current, { status: "waiting" });
+    afterSignIn.current = null;
+  }, [signedIn]);
+
+  const prepare = (id: string) => {
+    if (!signedIn) {
+      afterSignIn.current = id;
+      onNeedAccount();
+    } else if (left === 0) {
+      setMatch(id, { status: "locked" });
+      onPaywall("applications");
+    } else {
+      setMatch(id, { status: "waiting" });
+    }
+  };
 
   const matchedIds = new Set(data.matches.map((m) => m.application?.id));
   const others = savedApplications.filter((a) => !matchedIds.has(a.id));
@@ -463,8 +511,8 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
             <div className="relative h-[min(600px,calc(100svh-24rem))] min-h-[400px]">
               {remaining <= 0 && !exit ? (
                 <Panel title="C'est tout pour aujourd'hui">
-                  <p>Tu as utilisé tes {FREE_SWIPES_PER_DAY} swipes gratuits. Reviens demain, ou passe en illimité.</p>
-                  <button type="button" onClick={onOpenPricing} className={`${primary} mt-6`}>Swiper sans limite</button>
+                  <p>Tu as utilisé tes {FREE_SWIPES_PER_DAY} swipes gratuits. Reviens demain, ou continue maintenant.</p>
+                  <button type="button" id="sw-unlock" onClick={() => onPaywall("swipes")} className={`${primary} mt-6`}>Swiper sans limite</button>
                 </Panel>
               ) : search === "loading" ? (
                 <Panel title="On cherche tes offres..."><p className="mb-5">On parcourt les pages carrières des entreprises. La première recherche peut prendre quelques secondes.</p><Loader2 className="w-7 h-7 mx-auto animate-spin text-emerald-400" /></Panel>
@@ -498,7 +546,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
                     <Heart className="w-7 h-7" strokeWidth={2.5} />
                   </button>
                 </div>
-                {!isPaidUser && <p className="mt-4 text-center text-sm text-white/55">{remaining} swipe{remaining > 1 ? "s" : ""} gratuit{remaining > 1 ? "s" : ""} aujourd'hui</p>}
+                {!isPaidUser && <p className="mt-4 text-center text-sm text-white/55">{remaining} swipe{remaining > 1 ? "s" : ""} gratuit{remaining > 1 ? "s" : ""} aujourd'hui, {left ?? FREE_APPLICATIONS} candidature{(left ?? FREE_APPLICATIONS) > 1 ? "s" : ""} offerte{(left ?? FREE_APPLICATIONS) > 1 ? "s" : ""}</p>}
               </>
             )}
           </div>
@@ -507,6 +555,11 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
         {/* ----------------------------------------------------------------- Matchs */}
         {step === "matches" && (
           <div>
+            {account && data.matches.length > 0 && (
+              <p id="sw-left" className="mb-4 text-sm text-white/65">
+                {account.applicationsLeft} candidature{account.applicationsLeft > 1 ? "s" : ""} restante{account.applicationsLeft > 1 ? "s" : ""} sur {account.applicationsLimit}{account.plan === "pro" ? " ce mois-ci" : ""}
+              </p>
+            )}
             {data.matches.length + others.length === 0 && <p className="py-16 text-center text-white/65">Swipe une offre à droite : ta candidature se prépare ici.</p>}
             {!data.candidate && data.matches.length > 0 && (
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-white/15 px-4 py-3 text-sm">
@@ -529,9 +582,9 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
                     {(m.status === "waiting" || m.status === "generating") && (
                       <span role="status" className="inline-flex items-center gap-2 text-white/70"><Loader2 className="w-4 h-4 animate-spin" /> Candidature en préparation</span>
                     )}
-                    {(m.status === "failed" || (m.status === "no-cv" && data.candidate)) && (
-                      <button type="button" onClick={() => setMatch(m.offer.id, { status: "waiting" })} className="inline-flex items-center gap-2 rounded-sm border border-white/30 px-4 py-2.5 hover:bg-white/10 cursor-pointer">
-                        <RefreshCw className="w-4 h-4" /> {m.status === "failed" ? "Échec, réessayer" : "Préparer mon CV"}
+                    {data.candidate && ["failed", "no-cv", "no-account", "locked"].includes(m.status) && (
+                      <button type="button" onClick={() => prepare(m.offer.id)} className="inline-flex items-center gap-2 rounded-sm border border-white/30 px-4 py-2.5 hover:bg-white/10 cursor-pointer">
+                        {m.status === "failed" ? <RefreshCw className="w-4 h-4" /> : <FileCheck className="w-4 h-4" />} {m.status === "failed" ? "Échec, réessayer" : "Préparer mon CV et ma lettre"}
                       </button>
                     )}
                     {m.status === "ready" && m.application && (

@@ -4,13 +4,12 @@
  */
 
 import React from "react";
-import { Sparkles, LogOut, Menu, X, ExternalLink, UserCheck } from "lucide-react";
+import { Sparkles, LogOut, Menu, X } from "lucide-react";
 import { ViewState } from "../types";
 import { User, signOut, auth } from "../firebase";
 import { Logo } from "./Logo";
 import { LanguageSelector } from "./LanguageSelector";
 import { useLanguage } from "../i18n/LanguageContext";
-import { getExternalClientPortalUrl } from "../services/portalService";
 
 interface NavbarProps {
   currentView: ViewState;
@@ -29,7 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   // La landing est sombre : la navigation s'y adapte, les autres écrans restent clairs
-  const dark = currentView === "landing" || currentView === "swipe";
+  const dark = currentView === "landing" || currentView === "swipe" || currentView === "pricing";
   const linkClass = (active = false) =>
     `px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors rounded-md cursor-pointer ${
       dark
@@ -124,18 +123,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
 
-          {/* Lien vers l'espace client externe */}
-          <a
-            href={getExternalClientPortalUrl(user?.email || undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            id="nav-link-espace-client"
-            className={`hidden 2xl:inline-flex items-center gap-1.5 ${linkClass()}`}
-            title="Accéder à votre espace client (factures, gestion de l'abonnement)"
-          >
-            <span>Espace Client</span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-          </a>
         </nav>
 
         {/* Right Actions */}
@@ -251,19 +238,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               {t("nav_login")}
             </button>
           )}
-          <a
-            href={getExternalClientPortalUrl(user?.email || undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            id="mobile-nav-link-espace-client"
-            className={`${mobileLinkClass} !flex items-center justify-between`}
-          >
-            <span className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-emerald-500" />
-              <span>Espace Client</span>
-            </span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-          </a>
         </div>
       )}
     </header>

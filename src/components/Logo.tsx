@@ -1,5 +1,4 @@
 import React from "react";
-import { SubscriptionPlan } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 
 interface LogoProps {
@@ -8,7 +7,7 @@ interface LogoProps {
   showBadge?: boolean;
   className?: string;
   variant?: "dark" | "light";
-  plan?: SubscriptionPlan | "free" | "starter" | "pro" | "executive" | string;
+  plan?: string;
 }
 
 export const Logo: React.FC<LogoProps> = ({

@@ -2,9 +2,11 @@ import express, { Request, Response } from "express";
 import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
-import Stripe from "stripe";
 import { INDEXNOW_KEY, submitToIndexNow, PRIMARY_INDEXNOW_URLS } from "./src/services/indexNowService.js";
 import { findSeoPage, renderSeoPage } from "./lib/seoRender.js";
+import { verifyAuth, type AuthUser } from "./lib/authToken.js";
+import { createCheckout, createPortal, getAccount, getStripe, reserveApplication } from "./lib/billing.js";
+import { isPlanId } from "./lib/plans.js";
 import { rankOffers } from "./lib/jobMatching.js";
 import { cleanPreferences, searchJobs } from "./lib/jobSources.js";
 import { cleanJob, cleanProfile, enforceFacts, extractDocxText } from "./lib/resumeSafety.js";
@@ -38,15 +40,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware - preserve raw body for Stripe webhook signature verification
-app.use(
-  express.json({
-    limit: "15mb",
-    verify: (req: any, _res, buf) => {
-      req.rawBody = buf;
-    },
-  })
-);
+app.use(express.json({ limit: "15mb" }));
 
 // Helper to get the canonical site base URL from environment (SITE_URL / VITE_SITE_URL)
 export function getSiteBaseUrl(): string {
@@ -90,21 +84,6 @@ app.post("/api/indexnow/notify", async (req: Request, res: Response) => {
     });
   }
 });
-
-// Lazy initialize Stripe client
-let stripeClient: Stripe | null = null;
-function getStripe(): Stripe | null {
-  const apiKey = process.env.STRIPE_SECRET_KEY;
-  if (!apiKey || (!apiKey.startsWith("sk_test_") && !apiKey.startsWith("sk_live_"))) {
-    return null;
-  }
-  if (!stripeClient) {
-    stripeClient = new Stripe(apiKey, {
-      apiVersion: "2025-03-31.basil" as any,
-    });
-  }
-  return stripeClient;
-}
 
 // Lazy initialize Gemini client utility
 let genAIInstance: GoogleGenAI | null = null;
@@ -211,7 +190,17 @@ const LANGUAGE_NAMES: Record<string, string> = {
 };
 
 app.post("/api/generate-application", async (req: Request, res: Response) => {
+  let release: (() => Promise<void>) | null = null;
   try {
+    let user: AuthUser | null;
+    try {
+      user = await verifyAuth(req.headers.authorization);
+    } catch (error: any) {
+      console.error("[Auth]", error?.message);
+      return res.status(503).json({ error: "ACCOUNT_UNAVAILABLE" });
+    }
+    if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
+
     const profile = cleanProfile(req.body?.candidateProfile);
     const job = cleanJob(req.body?.jobDetails);
     const options = req.body?.options || {};
@@ -227,6 +216,15 @@ app.post("/api/generate-application", async (req: Request, res: Response) => {
       console.error("GEMINI_API_KEY is missing: generation unavailable");
       return res.status(503).json({ error: "GENERATION_FAILED" });
     }
+
+    // Décomptée avant l'appel à l'IA, rendue si la rédaction échoue
+    try {
+      release = await reserveApplication(user);
+    } catch (error: any) {
+      console.error("[Billing] reserve:", error?.message);
+      return res.status(503).json({ error: "ACCOUNT_UNAVAILABLE" });
+    }
+    if (!release) return res.status(402).json({ error: "LIMIT_REACHED" });
 
     const ai = getGeminiClient();
     const { avatarUrl: _avatar, email: _email, phone: _phone, ...profileForAi } = profile;
@@ -303,14 +301,30 @@ ${JSON.stringify(job)}
     return res.json(enforceFacts(data, profile, job, date));
   } catch (error: any) {
     console.error("Gemini API error during generation:", error);
-    // Jamais de CV inventé : le client affiche une erreur et ne décompte pas l'essai
+    // Jamais de CV inventé : le client affiche une erreur et la candidature est rendue
+    await release?.().catch((e: any) => console.error("[Billing] release:", e?.message));
     return res.status(502).json({ error: "GENERATION_FAILED" });
   }
 });
 
+// La lecture d'un CV est ouverte sans compte : on limite les abus par adresse (par instance du serveur)
+const CV_READS_PER_HOUR = 15;
+const cvReads = new Map<string, { since: number; count: number }>();
+function tooManyCvReads(ip: string): boolean {
+  const now = Date.now();
+  if (cvReads.size > 5000) cvReads.clear();
+  const entry = cvReads.get(ip);
+  if (!entry || now - entry.since > 3600_000) {
+    cvReads.set(ip, { since: now, count: 1 });
+    return false;
+  }
+  return ++entry.count > CV_READS_PER_HOUR;
+}
+
 // CV Parser endpoint (PDF, DOCX, TXT multimodal extraction with Gemini)
 app.post("/api/parse-cv", async (req: Request, res: Response) => {
   try {
+    if (tooManyCvReads(String(req.headers["x-real-ip"] || req.socket.remoteAddress))) return res.status(429).json({ error: "TOO_MANY_REQUESTS" });
     const { fileBase64, mimeType } = req.body || {};
     const isPdf = mimeType === "application/pdf";
     const isDocx = mimeType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -409,227 +423,57 @@ Extrais les informations du CV ci-joint dans le format JSON demandé.
   }
 });
 
-// Stripe Create Checkout Session endpoint
-app.post("/api/create-checkout-session", async (req: Request, res: Response) => {
+/** Une version d'essai Vercel renvoie vers elle-même après le paiement, pas vers le site public. */
+function getReturnUrl(req: Request): string {
+  const host = String(req.headers.host || "");
+  if (process.env.VERCEL_ENV === "preview" && /^[\w.-]+\.vercel\.app$/.test(host)) return `https://${host}`;
+  if (/^localhost:\d+$/.test(host)) return `http://${host}`;
+  return getSiteBaseUrl();
+}
+
+// Formule et candidatures restantes de l'utilisateur connecté
+app.get("/api/account", async (req: Request, res: Response) => {
+  res.setHeader("Cache-Control", "no-store");
   try {
-    const { planId, userId, userEmail, successUrl, cancelUrl } = req.body;
-
-    const stripe = getStripe();
-    const siteBaseUrl = getSiteBaseUrl();
-
-    // Price definitions in EUR
-    const planDetails: Record<string, { name: string; amount: number; priceIdEnv?: string }> = {
-      pro: {
-        name: "JobMatch Pro (Abonnement Mensuel)",
-        amount: 1900, // 19.00 €
-        priceIdEnv: process.env.STRIPE_PRICE_ID_PRO,
-      },
-      executive: {
-        name: "JobMatch Executive (Abonnement Mensuel)",
-        amount: 3900, // 39.00 €
-        priceIdEnv: process.env.STRIPE_PRICE_ID_EXECUTIVE,
-      },
-    };
-
-    const targetPlan = planDetails[planId] || planDetails.pro;
-
-    // If Stripe is not configured with keys yet, return a clean simulated checkout for local dev/testing
-    if (!stripe || !process.env.STRIPE_SECRET_KEY || process.env.STRIPE_SECRET_KEY.startsWith("mk_")) {
-      console.log(`[Stripe Simulation] Valid STRIPE_SECRET_KEY not configured. Providing simulated checkout response for plan: ${planId}`);
-      return res.json({
-        simulated: true,
-        planId,
-        message: "Stripe en mode simulation. Votre compte sera activé instantanément pour le test.",
-      });
-    }
-
-    let lineItems: Stripe.Checkout.SessionCreateParams.LineItem[];
-
-    if (targetPlan.priceIdEnv) {
-      lineItems = [
-        {
-          price: targetPlan.priceIdEnv,
-          quantity: 1,
-        },
-      ];
-    } else {
-      lineItems = [
-        {
-          price_data: {
-            currency: "eur",
-            product_data: {
-              name: targetPlan.name,
-              description: "Accès illimité aux candidatures sur-mesure, CV et lettre inclus.",
-            },
-            unit_amount: targetPlan.amount,
-            recurring: {
-              interval: "month",
-            },
-          },
-          quantity: 1,
-        },
-      ];
-    }
-
-    // Helper to identify internal development or sandbox container URLs
-    const isInternalUrl = (url?: string) =>
-      !url || url.includes("run.app") || url.includes("localhost:") || url.includes("ais-dev") || url.includes("ais-pre");
-
-    // Canonical redirect URLs based on environment SITE_URL:
-    // success_url: "https://www.jobmatch.company/onboarding?payment_success=true&plan={CHECKOUT_SESSION_ID}"
-    // cancel_url: "https://www.jobmatch.company/pricing?payment_canceled=true"
-    const resolvedSuccessUrl = isInternalUrl(successUrl)
-      ? `${siteBaseUrl}/onboarding?payment_success=true&plan={CHECKOUT_SESSION_ID}`
-      : successUrl!;
-
-    const resolvedCancelUrl = isInternalUrl(cancelUrl)
-      ? `${siteBaseUrl}/pricing?payment_canceled=true`
-      : cancelUrl!;
-
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
-      customer_email: userEmail || undefined,
-      client_reference_id: userId,
-      metadata: {
-        userId: userId || "",
-        planId: planId || "pro",
-      },
-      line_items: lineItems,
-      success_url: resolvedSuccessUrl,
-      cancel_url: resolvedCancelUrl,
-    });
-
-    return res.json({ url: session.url, sessionId: session.id });
+    const user = await verifyAuth(req.headers.authorization);
+    if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
+    return res.json(await getAccount(user));
   } catch (error: any) {
-    console.error("Error creating Stripe checkout session:", error);
-    return res.status(500).json({ error: error?.message || "Erreur de paiement Stripe" });
+    console.error("[Billing] account:", error?.message);
+    return res.status(503).json({ error: "ACCOUNT_UNAVAILABLE" });
   }
 });
 
-// Stripe Checkout Session details verification endpoint
-app.get("/api/checkout-session-details", async (req: Request, res: Response) => {
+// Page de paiement Stripe pour une formule
+app.post("/api/checkout", async (req: Request, res: Response) => {
   try {
-    const sessionId = req.query.session_id as string;
-    if (!sessionId) {
-      return res.status(400).json({ error: "Paramètre session_id manquant" });
-    }
+    const user = await verifyAuth(req.headers.authorization);
+    if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
+    const planId = req.body?.planId;
+    if (!isPlanId(planId)) return res.status(400).json({ error: "UNKNOWN_PLAN" });
     const stripe = getStripe();
-    if (!stripe) {
-      return res.json({ planId: "pro", simulated: true });
-    }
-
-    const session = await stripe.checkout.sessions.retrieve(sessionId);
-    return res.json({
-      sessionId: session.id,
-      planId: session.metadata?.planId || "pro",
-      userId: session.client_reference_id || session.metadata?.userId,
-      customerEmail: session.customer_email || session.customer_details?.email,
-      paymentStatus: session.payment_status,
-      status: session.status,
-    });
-  } catch (err: any) {
-    console.error("Error retrieving checkout session details:", err);
-    return res.status(500).json({ error: err.message || "Erreur de récupération de session", planId: "pro" });
-  }
-});
-
-// Stripe Billing Portal endpoint
-app.post("/api/create-customer-portal", async (req: Request, res: Response) => {
-  try {
-    const { customerId, returnUrl } = req.body;
-    const stripe = getStripe();
-    const siteBaseUrl = getSiteBaseUrl();
-
-    if (!stripe || !customerId) {
-      return res.json({
-        simulated: true,
-        message: "Portail client en mode simulation.",
-      });
-    }
-
-    const isInternalUrl = (url?: string) =>
-      !url || url.includes("run.app") || url.includes("localhost:") || url.includes("ais-dev") || url.includes("ais-pre");
-
-    const resolvedReturnUrl = isInternalUrl(returnUrl)
-      ? `${siteBaseUrl}/pricing`
-      : returnUrl!;
-
-    const portalSession = await stripe.billingPortal.sessions.create({
-      customer: customerId,
-      return_url: resolvedReturnUrl,
-    });
-
-    return res.json({ url: portalSession.url });
+    if (!stripe) return res.status(503).json({ error: "PAYMENT_NOT_CONFIGURED" });
+    const locale = LANGUAGE_NAMES[req.body?.language] ? req.body.language : "auto";
+    const url = await createCheckout(stripe, user, planId, getReturnUrl(req), locale);
+    return url ? res.json({ url }) : res.status(409).json({ error: "ALREADY_ACTIVE" });
   } catch (error: any) {
-    console.error("Error creating billing portal session:", error);
-    return res.status(500).json({ error: error?.message || "Erreur portail Stripe" });
+    console.error("[Billing] checkout:", error?.message);
+    return res.status(502).json({ error: "PAYMENT_FAILED" });
   }
 });
 
-// Redirection directe vers l'espace client externe (Portail client Stripe / Espace membre)
-app.get(["/espace-client", "/client-portal", "/portal", "/espace-abonne"], (req: Request, res: Response) => {
-  const externalPortalUrl = process.env.EXTERNAL_CLIENT_PORTAL_URL || process.env.VITE_EXTERNAL_CLIENT_PORTAL_URL;
-  if (externalPortalUrl && externalPortalUrl.trim() !== "") {
-    const userEmail = req.query.email as string | undefined;
-    let targetUrl = externalPortalUrl.trim();
-    if (userEmail && targetUrl.includes("billing.stripe.com/p/login") && !targetUrl.includes("prefilled_email")) {
-      const sep = targetUrl.includes("?") ? "&" : "?";
-      targetUrl = `${targetUrl}${sep}prefilled_email=${encodeURIComponent(userEmail)}`;
-    }
-    return res.redirect(302, targetUrl);
-  }
-
-  // Fallback si l'URL n'est pas encore définie dans l'environnement
-  return res.redirect(302, "/pricing");
-});
-
-// Stripe Webhook listener
-app.post("/api/stripe-webhook", async (req: Request, res: Response) => {
-  const stripe = getStripe();
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-  if (!stripe || !webhookSecret) {
-    return res.json({ received: true, simulated: true });
-  }
-
-  const sig = req.headers["stripe-signature"] as string;
-  let event: Stripe.Event;
-
+// Espace Stripe : factures, carte et résiliation
+app.post("/api/billing-portal", async (req: Request, res: Response) => {
   try {
-    event = stripe.webhooks.constructEvent((req as any).rawBody || JSON.stringify(req.body), sig, webhookSecret);
-  } catch (err: any) {
-    console.error("Stripe Webhook Signature verification failed:", err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    const user = await verifyAuth(req.headers.authorization);
+    if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
+    const stripe = getStripe();
+    if (!stripe) return res.status(503).json({ error: "PAYMENT_NOT_CONFIGURED" });
+    return res.json({ url: await createPortal(stripe, user, getReturnUrl(req)) });
+  } catch (error: any) {
+    console.error("[Billing] portal:", error?.message);
+    return res.status(502).json({ error: "PAYMENT_FAILED" });
   }
-
-  switch (event.type) {
-    case "checkout.session.completed": {
-      const session = event.data.object as Stripe.Checkout.Session;
-      const userId = session.client_reference_id || session.metadata?.userId;
-      const planId = session.metadata?.planId || "pro";
-      console.log(`[Stripe Webhook] Checkout completed for user: ${userId}, plan: ${planId}, customer: ${session.customer}`);
-      break;
-    }
-    case "invoice.payment_succeeded": {
-      const invoice = event.data.object as Stripe.Invoice;
-      console.log(`[Stripe Webhook] Invoice payment succeeded: ${invoice.id}, customer: ${invoice.customer}`);
-      break;
-    }
-    case "customer.subscription.updated": {
-      const subscription = event.data.object as Stripe.Subscription;
-      console.log(`[Stripe Webhook] Subscription updated: ${subscription.id}, status: ${subscription.status}`);
-      break;
-    }
-    case "customer.subscription.deleted": {
-      const subscription = event.data.object as Stripe.Subscription;
-      console.log(`[Stripe Webhook] Subscription canceled: ${subscription.id}`);
-      break;
-    }
-    default:
-      console.log(`[Stripe Webhook] Unhandled event type: ${event.type}`);
-  }
-
-  return res.json({ received: true });
 });
 
 async function startServer() {

@@ -62,9 +62,6 @@
     <!-- IndexNow Meta Discovery -->
     <meta name="indexnow" content="f28a93e1b7c4495cb2e1398d5a71df89" />
 
-    <!-- Stripe Buy Button Library -->
-    <script async src="https://js.stripe.com/v3/buy-button.js"></script>
-
     <!-- Schema.org Structured Data (JSON-LD) for Rich Snippets (SoftwareApplication & FAQPage) -->
     <script type="application/ld+json">
 {
@@ -92,8 +89,8 @@
         "@type": "AggregateOffer",
         "priceCurrency": "EUR",
         "lowPrice": "0",
-        "highPrice": "19.90",
-        "offerCount": "2",
+        "highPrice": "39.90",
+        "offerCount": "4",
         "offers": [
           {
             "@type": "Offer",
@@ -102,16 +99,34 @@
             "priceCurrency": "EUR",
             "availability": "https://schema.org/InStock",
             "url": "https://www.jobmatch.company/swipe",
-            "description": "20 swipes par jour"
+            "description": "20 swipes par jour et 3 candidatures offertes"
           },
           {
             "@type": "Offer",
-            "name": "Pro Illimité",
+            "name": "Pass 7 jours",
+            "price": "9.90",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://www.jobmatch.company/pricing",
+            "description": "Swipes illimités et 25 candidatures, paiement unique"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro mensuel",
             "price": "19.90",
             "priceCurrency": "EUR",
             "availability": "https://schema.org/InStock",
             "url": "https://www.jobmatch.company/pricing",
-            "description": "Swipes illimités"
+            "description": "Swipes illimités et 100 candidatures par mois"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro 3 mois",
+            "price": "39.90",
+            "priceCurrency": "EUR",
+            "availability": "https://schema.org/InStock",
+            "url": "https://www.jobmatch.company/pricing",
+            "description": "Swipes illimités et 100 candidatures par mois, facturé tous les 3 mois"
           }
         ]
       }
@@ -177,7 +192,7 @@
           "name": "Est-ce gratuit ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Oui, avec 20 swipes par jour. L'abonnement Pro retire cette limite."
+            "text": "Oui : 20 swipes par jour et 3 candidatures offertes. Ensuite, un pass de 7 jours ou un abonnement débloque le reste."
           }
         }
       ]
@@ -243,7 +258,7 @@
           <section id="faq" class="bg-[#141414] text-white py-16 px-4">
             <div class="max-w-3xl mx-auto">
               <h2 class="text-3xl font-bold text-center mb-8">Toutes les réponses à vos questions</h2>
-              <div class="border-b border-white/10 py-4"><h3 class="font-bold">D'où viennent les offres ?</h3><p class="mt-2 text-sm text-white/65">Des pages carrières publiques d'entreprises en France et au Canada. Le bouton « Postuler » t'emmène sur l'annonce de l'entreprise.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Comment est calculée l'affinité ?</h3><p class="mt-2 text-sm text-white/65">On compare l'intitulé, tes compétences, le contrat et le salaire à tes critères. Quand l'annonce ne donne pas une information, la carte le dit.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Que se passe-t-il quand je swipe à droite ?</h3><p class="mt-2 text-sm text-white/65">L'offre rejoint tes matchs et JobMatch prépare un CV et une lettre à partir de ton parcours. Rien n'est envoyé : c'est toi qui postules.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">JobMatch peut-il inventer des choses dans mon CV ?</h3><p class="mt-2 text-sm text-white/65">Tes employeurs, tes diplômes et tes certifications sont repris de ton CV. Les textes sont reformulés par une IA : relis-les toujours avant de postuler.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Où sont mes données ?</h3><p class="mt-2 text-sm text-white/65">Tes préférences et tes matchs restent dans ton navigateur. Si tu te connectes, tes candidatures sont aussi enregistrées sur ton compte. Ton CV est transmis à l'IA de Google pour être lu et adapté.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Est-ce gratuit ?</h3><p class="mt-2 text-sm text-white/65">Oui, avec 20 swipes par jour. L'abonnement Pro retire cette limite.</p></div>
+              <div class="border-b border-white/10 py-4"><h3 class="font-bold">D'où viennent les offres ?</h3><p class="mt-2 text-sm text-white/65">Des pages carrières publiques d'entreprises en France et au Canada. Le bouton « Postuler » t'emmène sur l'annonce de l'entreprise.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Comment est calculée l'affinité ?</h3><p class="mt-2 text-sm text-white/65">On compare l'intitulé, tes compétences, le contrat et le salaire à tes critères. Quand l'annonce ne donne pas une information, la carte le dit.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Que se passe-t-il quand je swipe à droite ?</h3><p class="mt-2 text-sm text-white/65">L'offre rejoint tes matchs et JobMatch prépare un CV et une lettre à partir de ton parcours. Rien n'est envoyé : c'est toi qui postules.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">JobMatch peut-il inventer des choses dans mon CV ?</h3><p class="mt-2 text-sm text-white/65">Tes employeurs, tes diplômes et tes certifications sont repris de ton CV. Les textes sont reformulés par une IA : relis-les toujours avant de postuler.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Où sont mes données ?</h3><p class="mt-2 text-sm text-white/65">Tes préférences et tes matchs restent dans ton navigateur. Si tu te connectes, tes candidatures sont aussi enregistrées sur ton compte. Ton CV est transmis à l'IA de Google pour être lu et adapté.</p></div><div class="border-b border-white/10 py-4"><h3 class="font-bold">Est-ce gratuit ?</h3><p class="mt-2 text-sm text-white/65">Oui : 20 swipes par jour et 3 candidatures offertes. Ensuite, un pass de 7 jours ou un abonnement débloque le reste.</p></div>
             </div>
           </section>
         </main>

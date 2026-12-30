@@ -1,4 +1,5 @@
 import { ApplicationResult, CandidateFormInput, JobFormInput } from "../types";
+import { api } from "./api";
 
 export const splitList = (value: string) => value.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
 
@@ -13,24 +14,19 @@ export async function requestApplication(
   options: { language: string; tone: string }
 ): Promise<ApplicationResult> {
   const { skillsText, languagesText, certificationsText, ...profile } = candidate;
-  const response = await fetch("/api/generate-application", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      candidateProfile: {
-        ...profile,
-        skills: splitList(skillsText),
-        languages: splitList(languagesText),
-        certifications: splitList(certificationsText),
-      },
-      jobDetails: job,
-      options,
-    }),
+  const generated = await api<Pick<ApplicationResult, "resume" | "coverLetter">>("/api/generate-application", {
+    candidateProfile: {
+      ...profile,
+      skills: splitList(skillsText),
+      languages: splitList(languagesText),
+      certifications: splitList(certificationsText),
+    },
+    jobDetails: job,
+    options,
   });
-  if (!response.ok) throw new Error(`Server returned ${response.status}`);
 
   const application = {
-    ...(await response.json()),
+    ...generated,
     id: `app-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     createdAt: new Date().toISOString(),
     targetJob: {

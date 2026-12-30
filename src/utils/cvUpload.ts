@@ -11,6 +11,7 @@ const CV_MIME_TYPES: Record<string, string> = {
 const ERRORS: Record<string, string> = {
   UNSUPPORTED_FILE: "Format non pris en charge. Envoie un CV en PDF ou en Word (.docx).",
   UNREADABLE_CV: "Nous n'avons pas trouvé de parcours dans ce fichier. Essaie un autre fichier ou remplis les champs toi-même.",
+  TOO_MANY_REQUESTS: "Trop de CV envoyés en peu de temps. Réessaie dans une heure.",
   TOO_LARGE: "Le fichier dépasse la limite de 3 Mo.",
 };
 

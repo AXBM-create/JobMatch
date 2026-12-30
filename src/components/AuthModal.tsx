@@ -32,7 +32,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
     try {
       await signInWithPopup(auth, googleProvider);
       if (onSuccess) onSuccess();
-      onClose();
+      else onClose();
     } catch (err: any) {
       console.error("Google Auth error:", err);
       setError(err?.message || "Échec de la connexion Google");
@@ -52,7 +52,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onSuccess
         await signInWithEmailAndPassword(auth, email, password);
       }
       if (onSuccess) onSuccess();
-      onClose();
+      else onClose();
     } catch (err: any) {
       console.error("Email Auth error:", err);
       if (err.code === "auth/invalid-credential" || err.code === "auth/wrong-password") {

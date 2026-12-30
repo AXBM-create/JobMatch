@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { LandingView } from "./components/LandingView";
@@ -10,18 +10,21 @@ import { SendApplicationModal } from "./components/SendApplicationModal";
 import { AuthModal } from "./components/AuthModal";
 import { LegalModal } from "./components/LegalModal";
 import { NotFoundView } from "./components/NotFoundView";
-import { ApplicationResult, SubscriptionPlan, UserProfile, ViewState } from "./types";
+import { ApplicationResult, ViewState } from "./types";
 import { auth, onAuthStateChanged, User } from "./firebase";
 import {
   deleteApplicationFromFirestore,
-  getUserProfile,
   loadUserApplicationsFromFirestore,
   saveApplicationToFirestore,
-  upgradeUserPlan,
 } from "./services/firestoreService";
 import { isValidApplication } from "./utils/application";
 import { METADATA_DICTIONARY, updateDOMMetaTags } from "./seo/metadata";
-import { trackPageView } from "./utils/analytics";
+import { trackEvent, trackPageView } from "./utils/analytics";
+import { ApiError, fetchAccount, openCheckout } from "./utils/api";
+import { Paywall, type PaywallReason } from "./components/Paywall";
+import { useLanguage } from "./i18n/LanguageContext";
+import { pricingTexts } from "./i18n/pricing";
+import { PLANS, type Account, type PlanId } from "../lib/plans";
 
 const PATHS: Partial<Record<ViewState, string>> = { landing: "/", swipe: "/swipe", pricing: "/pricing" };
 
@@ -40,13 +43,18 @@ export default function App() {
   // Candidatures enregistrées sur le compte (autres appareils, anciennes versions)
   const [savedApplications, setSavedApplications] = useState<ApplicationResult[]>([]);
   const [user, setUser] = useState<User | null>(null);
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const { language } = useLanguage();
+  // Formule et candidatures restantes, toujours calculées par le serveur
+  const [account, setAccount] = useState<Account | null>(null);
+  const [paywall, setPaywall] = useState<PaywallReason | null>(null);
+  const [checkoutError, setCheckoutError] = useState("");
+  const [paymentReturn, setPaymentReturn] = useState<string | null>(() => new URLSearchParams(window.location.search).get("paiement"));
+  const accountRequest = useRef(0);
+  const pendingPlan = useRef<PlanId | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<"cgv" | "privacy" | "mentions" | null>(null);
-
-  const isPaidUser = userProfile?.plan === "pro" || userProfile?.plan === "executive";
 
   const navigate = (view: ViewState) => {
     setCurrentView(view);
@@ -65,54 +73,77 @@ export default function App() {
     return onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (!currentUser) {
-        setUserProfile(null);
+        setAccount(null);
         setSavedApplications([]);
         return;
       }
-      setUserProfile(await getUserProfile(currentUser.uid, currentUser.email || undefined, currentUser.displayName || undefined));
+      refreshAccount();
       setSavedApplications((await loadUserApplicationsFromFirestore(currentUser.uid)).filter(isValidApplication));
     });
   }, []);
 
-  // Listen for Stripe redirect parameters (e.g. ?payment_success=true&plan={CHECKOUT_SESSION_ID})
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("payment_success") === "true") {
-      const planParam = urlParams.get("plan");
-      const sessionId = urlParams.get("session_id") || (planParam && planParam.startsWith("cs_") ? planParam : null);
-
-      const applyUpgrade = (targetPlan: SubscriptionPlan) => {
-        if (user) {
-          upgradeUserPlan(user.uid, targetPlan).then(() => {
-            getUserProfile(user.uid).then((p) => {
-              if (p) setUserProfile(p);
-            });
-          });
-        } else {
-          setUserProfile((prev) => prev ? { ...prev, plan: targetPlan, subscriptionStatus: "active", creditsRemaining: 999 } : null);
-        }
-      };
-
-      if (sessionId) {
-        // Query Stripe session details to get exact planId ("pro" | "executive")
-        fetch(`/api/checkout-session-details?session_id=${sessionId}`)
-          .then((res) => res.json())
-          .then((data) => {
-            const detectedPlan: SubscriptionPlan = data?.planId === "executive" ? "executive" : "pro";
-            applyUpgrade(detectedPlan);
-          })
-          .catch(() => {
-            applyUpgrade("pro");
-          });
-      } else {
-        const directPlan: SubscriptionPlan = planParam === "executive" ? "executive" : "pro";
-        applyUpgrade(directPlan);
-      }
-
-      // Clean query string from URL bar without reloading
-      window.history.replaceState({}, document.title, window.location.pathname);
+  const refreshAccount = useCallback(async () => {
+    const id = ++accountRequest.current;
+    try {
+      const next = await fetchAccount();
+      if (id === accountRequest.current) setAccount(next); // une réponse en retard ne remplace pas la plus récente
+      return next;
+    } catch (e) {
+      console.warn("Account unavailable", e);
+      return null;
     }
+  }, []);
+
+  // Retour de Stripe. Ces paramètres n'ouvrent aucun droit : la formule est toujours relue sur le serveur.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("paiement")) window.history.replaceState({}, "", window.location.pathname);
+  }, []);
+
+  useEffect(() => {
+    if (paymentReturn !== "ok" || !user) return;
+    let stopped = false;
+    (async () => {
+      for (let i = 0; i < 6 && !stopped; i++) {
+        const next = await refreshAccount();
+        if (next && next.plan !== "free") return setPaymentReturn("confirmed");
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      if (!stopped) setPaymentReturn("pending");
+    })();
+    return () => {
+      stopped = true;
+    };
+    // Une seule vérification par retour de paiement
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
+
+  const choosePlan = async (plan: PlanId) => {
+    trackEvent("begin_checkout", { currency: "EUR", value: PLANS[plan].amount / 100, items: [{ item_id: plan, item_name: PLANS[plan].name }] });
+    if (!auth.currentUser) {
+      pendingPlan.current = plan;
+      setPaywall(null);
+      setShowAuthModal(true);
+      return;
+    }
+    try {
+      await openCheckout(plan, language);
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "ALREADY_ACTIVE") refreshAccount();
+      throw e;
+    }
+  };
+
+  const handleSignedIn = () => {
+    setShowAuthModal(false);
+    const plan = pendingPlan.current;
+    pendingPlan.current = null;
+    if (!plan) return;
+    openCheckout(plan, language).catch((e) => {
+      console.error("Checkout failed", e);
+      setCheckoutError(e instanceof ApiError ? e.code : "other");
+      navigate("pricing");
+    });
+  };
 
   useEffect(() => {
     const meta = METADATA_DICTIONARY[currentView === "editor" ? "swipe" : currentView];
@@ -132,20 +163,42 @@ export default function App() {
     saveApplication(updated);
   };
 
-  const dark = currentView === "landing" || currentView === "swipe";
+  const dark = currentView === "landing" || currentView === "swipe" || currentView === "pricing";
 
   return (
     <div className="min-h-screen bg-[#f7f9fb] flex flex-col justify-between text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
       <Navbar currentView={currentView} onNavigate={navigate} user={user} onOpenAuth={() => setShowAuthModal(true)} />
 
       <main className="flex-1 w-full">
+        {(paymentReturn && paymentReturn !== "annule") || checkoutError ? (
+          <div role="status" className="flex items-center justify-between gap-4 bg-emerald-500 px-4 py-3 text-sm font-semibold text-[#0a0a0a]">
+            <span className="mx-auto">
+              {checkoutError
+                ? pricingTexts(language).errors[checkoutError as "other"] || pricingTexts(language).errors.other
+                : paymentReturn === "confirmed"
+                  ? "Paiement confirmé. Tes swipes sont illimités et tes candidatures sont débloquées."
+                  : paymentReturn === "pending"
+                    ? "Ton paiement met plus de temps que prévu à être confirmé. Recharge la page dans une minute."
+                    : user
+                      ? "On vérifie ton paiement..."
+                      : "Connecte-toi au compte utilisé pour payer afin d'activer ta formule."}
+            </span>
+            <button type="button" aria-label="Fermer" className="px-2 cursor-pointer" onClick={() => {
+                setPaymentReturn(null);
+                setCheckoutError("");
+              }}>✕</button>
+          </div>
+        ) : null}
         {currentView === "landing" && <LandingView onStart={() => navigate("swipe")} onViewPricing={() => navigate("pricing")} />}
 
         {currentView === "swipe" && (
           <SwipeView
-            isPaidUser={isPaidUser}
+            signedIn={Boolean(user)}
+            account={account}
             savedApplications={savedApplications}
-            onOpenPricing={() => navigate("pricing")}
+            onPaywall={setPaywall}
+            onNeedAccount={() => setShowAuthModal(true)}
+            onAccountChange={refreshAccount}
             onApplicationReady={saveApplication}
             onOpenApplication={(application) => {
               setCurrentApplication(application);
@@ -168,17 +221,30 @@ export default function App() {
           />
         )}
 
-        {currentView === "pricing" && <PricingView onStartFree={() => navigate("swipe")} user={user} userProfile={userProfile} />}
+        {currentView === "pricing" && (
+          <PricingView account={account} signedIn={Boolean(user)} canceled={paymentReturn === "annule"} onStartFree={() => navigate("swipe")} onChoose={choosePlan} />
+        )}
 
         {currentView === "not-found" && <NotFoundView onNavigateHome={() => navigate("landing")} onNavigateSwipe={() => navigate("swipe")} />}
       </main>
 
       <Footer flush={dark} onOpenLegalModal={setLegalModalTab} />
 
-      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} onSuccess={() => setShowAuthModal(false)} />
+      <AuthModal isOpen={showAuthModal} onClose={() => {
+          pendingPlan.current = null;
+          setShowAuthModal(false);
+        }} onSuccess={handleSignedIn} />
+      {paywall && <Paywall reason={paywall} account={account} onChoose={choosePlan} onClose={() => setPaywall(null)} />}
       <LegalModal isOpen={legalModalTab !== null} initialTab={legalModalTab || "cgv"} onClose={() => setLegalModalTab(null)} />
       {showRegenerateModal && currentApplication && (
-        <RegenerateModal application={currentApplication} onClose={() => setShowRegenerateModal(false)} onRegenerateComplete={handleUpdateApplication} />
+        <RegenerateModal application={currentApplication} onClose={() => setShowRegenerateModal(false)} onRegenerateComplete={(a) => {
+          handleUpdateApplication(a);
+          refreshAccount();
+        }} onBlocked={(code) => {
+          setShowRegenerateModal(false);
+          if (code === "LIMIT_REACHED") setPaywall("applications");
+          else setShowAuthModal(true);
+        }} />
       )}
       {showSendModal && currentApplication && <SendApplicationModal application={currentApplication} onClose={() => setShowSendModal(false)} />}
     </div>

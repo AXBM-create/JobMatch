@@ -1,17 +1,21 @@
 import React, { useState } from "react";
 import { X, Sparkles, Loader2, ArrowRight, Check } from "lucide-react";
 import { ApplicationResult } from "../types";
+import { ApiError, api } from "../utils/api";
 
 interface RegenerateModalProps {
   application: ApplicationResult;
   onClose: () => void;
   onRegenerateComplete: (newApp: ApplicationResult) => void;
+  /** Limite atteinte ou connexion requise */
+  onBlocked: (code: string) => void;
 }
 
 export const RegenerateModal: React.FC<RegenerateModalProps> = ({
   application,
   onClose,
   onRegenerateComplete,
+  onBlocked,
 }) => {
   const [instruction, setInstruction] = useState("");
   const [targetScope, setTargetScope] = useState<"all" | "cover" | "resume">("all");
@@ -33,10 +37,7 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
     setError(null);
 
     try {
-      const response = await fetch("/api/generate-application", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const data = await api<Partial<ApplicationResult>>("/api/generate-application", {
           candidateProfile: {
             fullName: application.resume.personalInfo.fullName,
             title: application.resume.personalInfo.title,
@@ -63,14 +64,7 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
             language,
             tone,
           },
-        }),
       });
-
-      if (!response.ok) {
-        throw new Error("Erreur lors de la régénération");
-      }
-
-      const data = await response.json();
       const updatedApp: ApplicationResult = {
         ...application,
         ...data,
@@ -84,6 +78,7 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
       onClose();
     } catch (err: any) {
       console.error(err);
+      if (err instanceof ApiError && ["LIMIT_REACHED", "AUTH_REQUIRED"].includes(err.code)) return onBlocked(err.code);
       setError("Impossible de contacter le service IA. Veuillez réessayer.");
     } finally {
       setIsLoading(false);
@@ -108,7 +103,7 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
           </div>
           <div>
             <h3 className="text-xl font-bold text-slate-900">Régénérer avec l'IA</h3>
-            <p className="text-xs text-slate-500">Ajustez le ton, la langue ou donnez des consignes précises à Gemini.</p>
+            <p className="text-xs text-slate-500">Ajustez le ton, la langue ou donnez des consignes précises. Compte pour une candidature.</p>
           </div>
         </div>
 

@@ -129,12 +129,12 @@ export async function renderSeoPage(page: SeoPage, timeoutMs = 20000): Promise<{
 <header><div class="w"><a class="brand" href="/">JobMatch</a><a class="btn s" data-cta="haut" href="${esc(cta)}">Voir mes offres</a></div></header>
 <main class="w"><nav class="crumbs" aria-label="Fil d'Ariane">${crumbs.map(([name, path], i) => (i < crumbs.length - 1 ? `<a href="${path}">${esc(name)}</a> / ` : `<span aria-current="page">${esc(name)}</span>`)).join("")}</nav>
 <h1>${esc(page.h1)}</h1><p class="intro">${esc(page.intro)}</p>
-<a class="btn" data-cta="principal" href="${esc(cta)}">${page.titles || page.city ? "Trier ces offres selon mon CV" : "Commencer à swiper"}</a><p class="note">Gratuit, 20 swipes par jour, sans compte pour commencer.</p>
+<a class="btn" data-cta="principal" href="${esc(cta)}">${page.titles || page.city ? "Trier ces offres selon mon CV" : "Commencer à swiper"}</a><p class="note">20 swipes gratuits par jour et 3 candidatures offertes. Sans compte pour commencer.</p>
 ${isHub ? `<div class="big" style="margin:48px 0"><h2>Par métier</h2>${linkList(roles, "")}<h2>Par ville</h2>${linkList(cities, "")}</div>` : jobs}
 <article>${page.sections
     .map((s) => `<section><h2>${esc(s.title)}</h2>${(s.text || []).map((t) => `<p>${esc(t)}</p>`).join("")}${s.list ? `<ul>${s.list.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>` : ""}</section>`)
     .join("")}</article>
-<div class="end"><h2>Laisse les offres venir à toi</h2><p>Importe ton CV, choisis tes critères et swipe. Chaque offre gardée arrive avec un CV et une lettre à relire avant de postuler.</p><a class="btn" data-cta="bas" href="${esc(cta)}">Commencer gratuitement</a></div>
+<div class="end"><h2>Laisse les offres venir à toi</h2><p>Importe ton CV, choisis tes critères et swipe. Pour tes 3 premières offres gardées, le CV et la lettre sont offerts : relis-les, puis postule.</p><a class="btn" data-cta="bas" href="${esc(cta)}">Commencer gratuitement</a></div>
 ${isHub ? "" : `<nav class="more" aria-label="Autres pages"><h2>Offres par métier</h2>${linkList(roles, page.path)}<h2>Offres par ville</h2>${linkList(cities, page.path)}${page.kind === "guide" ? "" : `<h2>Guide</h2>${linkList(guides, page.path)}`}</nav>`}
 </main><footer><div class="w"><a href="/">Accueil</a><a href="/emploi">Offres d'emploi</a><a href="/swipe-emploi">Mode d'emploi</a><a href="/pricing">Tarifs</a></div></footer>
 <script>document.addEventListener('click',function(e){var a=e.target.closest('[data-cta]');if(a)gtag('event','cta_offres',{emplacement:a.dataset.cta,page:location.pathname})})</script>

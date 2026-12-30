@@ -39,7 +39,7 @@ export const METADATA_DICTIONARY: Record<string, PageMetadataConfig> = {
   },
   pricing: {
     title: "Tarifs | JobMatch",
-    description: "20 swipes gratuits par jour, ou swipes illimités avec l'abonnement Pro. CV et lettre inclus pour chaque offre gardée.",
+    description: "Commence gratuitement avec 20 swipes par jour et 3 candidatures offertes. Pass 7 jours à 9,90 € ou abonnement dès 19,90 € par mois.",
     keywords: ["tarifs JobMatch", "abonnement recherche d'emploi"],
     canonicalUrl: `${SITE_URL}/pricing`,
     ogImage: OG_IMAGE,

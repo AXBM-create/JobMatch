@@ -1,289 +1,99 @@
 /**
  * @file PricingView.tsx
- * @description ÉCRAN 6 : Page Tarifs & Abonnements JobMatch
- * 
- * Choix Techniques & UX :
- * - Toggle Annuel/Mensuel : Calcul dynamique de la réduction (-25%) pour inciter à l'engagement.
- * - Hiérarchie Visuelle Forte : Plan Pro (milieu) mis en avant avec badge "Le plus populaire", bordure `#1A3A5C` et fond contrasté.
- * - Multilingue : Tous les libellés, fonctionnalités et FAQs traduits dynamiquement.
+ * @description Tarifs : gratuit, puis trois formules payées sur Stripe.
  */
-
-import React, { useState, useEffect } from "react";
-import {
-  Check,
-  X,
-  Sparkles,
-  Zap,
-  Shield,
-  HelpCircle,
-  ArrowRight,
-  Loader2,
-  CreditCard,
-  Lock,
-  Star,
-  AlertCircle,
-  ExternalLink
-} from "lucide-react";
-import { User } from "../firebase";
-import { UserProfile } from "../types";
+import React, { useState } from "react";
+import { Check, Loader2 } from "lucide-react";
+import type { Account, PlanId } from "../../lib/plans";
+import { pricingTexts } from "../i18n/pricing";
 import { useLanguage } from "../i18n/LanguageContext";
-import { Breadcrumbs } from "./Breadcrumbs";
-import { getExternalClientPortalUrl } from "../services/portalService";
+import { ApiError, openBillingPortal } from "../utils/api";
+import { PlanChoices } from "./PlanChoices";
 
 interface PricingViewProps {
+  account: Account | null;
+  signedIn: boolean;
+  canceled: boolean;
   onStartFree: () => void;
-  user?: User | null;
-  userProfile?: UserProfile | null;
+  onChoose: (plan: PlanId) => Promise<void>;
 }
 
-export const PricingView: React.FC<PricingViewProps> = ({
-  onStartFree,
-  user,
-  userProfile,
-}) => {
-  const { t } = useLanguage();
-  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
-  const [showCanceledBanner, setShowCanceledBanner] = useState(false);
+export const PricingView: React.FC<PricingViewProps> = ({ account, signedIn, canceled, onStartFree, onChoose }) => {
+  const { language } = useLanguage();
+  const x = pricingTexts(language);
+  const [opening, setOpening] = useState(false);
+  const [error, setError] = useState("");
+  const paid = account && account.plan !== "free";
+  const until = account?.until && new Date(account.until).toLocaleDateString(language, { day: "numeric", month: "long", year: "numeric" });
 
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get("payment_canceled") === "true") {
-      setShowCanceledBanner(true);
-      // Clean query parameter from browser bar without reloading
-      window.history.replaceState({}, document.title, window.location.pathname);
+  const manage = async () => {
+    setOpening(true);
+    setError("");
+    try {
+      await openBillingPortal();
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : "";
+      setError(x.errors[code as keyof typeof x.errors] || x.errors.other);
+      setOpening(false);
     }
+  };
 
-    // Ensure Stripe Buy Button script is dynamically loaded
-    if (!document.querySelector('script[src="https://js.stripe.com/v3/buy-button.js"]')) {
-      const script = document.createElement("script");
-      script.src = "https://js.stripe.com/v3/buy-button.js";
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, []);
-
-  const currentPlan = userProfile?.plan || "starter";
+  const manageButton = (
+    <button type="button" id="manage-billing" onClick={manage} disabled={opening} className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-400 underline hover:text-emerald-300 cursor-pointer">
+      {opening && <Loader2 className="h-4 w-4 animate-spin" />} {x.manage}
+    </button>
+  );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
-      {/* Breadcrumbs with Schema.org JSON-LD */}
-      <Breadcrumbs
-        items={[
-          { name: "Accueil", url: "/" },
-          { name: "Tarifs & Formules", url: "/pricing" },
-        ]}
-        className="mb-6 px-0 py-0"
-      />
+    <div className="landing-dark min-h-[calc(100svh-4rem)]">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        {canceled && <p role="status" className="mb-8 rounded-md bg-white/10 px-4 py-3 text-sm">{x.canceled}</p>}
+        <h1 className="max-w-2xl text-4xl font-bold tracking-tight text-balance sm:text-5xl">{x.title}</h1>
+        <p className="mt-4 max-w-xl text-lg text-white/70">{x.subtitle}</p>
 
-      {/* Canceled Payment Notice */}
-      {showCanceledBanner && (
-        <div className="mb-8 p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex items-center justify-between gap-3 animate-in fade-in">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-amber-600 shrink-0" />
-            <p className="text-xs sm:text-sm font-medium">
-              Le paiement a été interrompu ou annulé. Aucun montant n'a été prélevé. Vous pouvez choisir une formule ci-dessous quand vous le souhaitez.
+        {paid && (
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.07] px-5 py-4">
+            <p>
+              {x.current} : <strong>{account.plan === "pass" ? x.pass : "Pro"}</strong>
+              {until && <span className="text-white/65">, {until}</span>}
+              <span className="text-white/65"> · {account.applicationsLeft} / {account.applicationsLimit}</span>
             </p>
+            {manageButton}
           </div>
-          <button
-            onClick={() => setShowCanceledBanner(false)}
-            className="text-amber-700 hover:text-amber-900 p-1 rounded-lg hover:bg-amber-100 transition-colors shrink-0"
-            aria-label="Fermer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+        )}
 
-      {/* Title & Subtitle */}
-      <div className="text-center max-w-2xl mx-auto mb-10">
-        <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-          {t("pricing_badge")}
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#1A3A5C] tracking-tight mt-3 mb-3">
-          {t("pricing_title")}
-        </h1>
-        <p className="text-sm sm:text-base text-[#6B7280]">
-          {t("pricing_subtitle")}
-        </p>
+        {account?.plan !== "pro" && (
+          <div className="mt-10">
+            <PlanChoices onChoose={onChoose} />
+          </div>
+        )}
 
-        {/* Toggle Mensuel / Annuel */}
-        <div className="flex items-center justify-center gap-3 mt-6">
-          <span className={`text-xs sm:text-sm font-semibold ${billingCycle === "monthly" ? "text-[#1A3A5C]" : "text-slate-500"}`}>
-            {t("pricing_monthly")}
-          </span>
-
-          <button
-            type="button"
-            onClick={() => setBillingCycle(billingCycle === "monthly" ? "yearly" : "monthly")}
-            className="relative inline-flex h-7 w-14 items-center rounded-full bg-[#1A3A5C] transition-colors cursor-pointer"
-          >
-            <span
-              className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                billingCycle === "yearly" ? "translate-x-8" : "translate-x-1"
-              }`}
-            />
-          </button>
-
-          <span className={`text-xs sm:text-sm font-semibold flex items-center gap-1.5 ${billingCycle === "yearly" ? "text-[#1A3A5C]" : "text-slate-500"}`}>
-            <span>{t("pricing_yearly")}</span>
-            <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-              {t("pricing_discount")}
-            </span>
-          </span>
-        </div>
-      </div>
-
-      {/* 2 formules */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-stretch max-w-4xl mx-auto mb-16">
-        
-        {/* ================= CARD 1 : GRATUIT (STARTER) ================= */}
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col justify-between shadow-[0_2px_8px_rgba(0,0,0,0.04)] relative">
+        {!paid && (
+        <div className="mt-5 flex flex-col gap-5 rounded-xl border border-white/15 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                {t("pricing_starter_title")}
-              </span>
-              {currentPlan === "starter" && (
-                <span className="text-[10px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
-                  {t("pricing_current_plan")}
-                </span>
-              )}
-            </div>
-
-            <h3 className="text-xl font-bold text-[#1A3A5C] mb-1">{t("pricing_starter_title")}</h3>
-            <p className="text-xs text-[#6B7280] mb-4">
-              {t("pricing_starter_desc")}
-            </p>
-
-            <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-3xl sm:text-4xl font-extrabold text-[#1A3A5C]">{t("pricing_starter_price")}</span>
-              <span className="text-xs text-[#6B7280]">{t("pricing_starter_period")}</span>
-            </div>
-
-            {/* Features List */}
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-700 border-t border-slate-100 pt-6 mb-8">
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_starter_f1")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_starter_f2")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>{t("pricing_starter_f3")}</span>
-              </li>
+            <h2 className="font-semibold">{x.free} : {x.freePrice.toLocaleLowerCase(language)}, {x.freeNote}</h2>
+            <ul className="mt-3 flex flex-col gap-x-6 gap-y-1.5 text-sm text-white/80 sm:flex-row sm:flex-wrap">
+              {x.freeFeatures.map((f) => (
+                <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" /> {f}</li>
+              ))}
             </ul>
           </div>
-
-          <button
-            onClick={onStartFree}
-            className="w-full py-3 bg-slate-100 hover:bg-slate-200 text-[#1A3A5C] font-semibold text-xs sm:text-sm rounded-lg transition-colors cursor-pointer"
-          >
-            {t("pricing_starter_btn")}
-          </button>
+          <button type="button" onClick={onStartFree} className="min-h-11 shrink-0 rounded-sm border border-white/35 px-5 py-3 text-sm font-bold hover:bg-white/10 cursor-pointer">{x.freeCta}</button>
         </div>
+        )}
+        <p className="mt-4 max-w-2xl text-sm text-white/65">{x.countsAs}</p>
+        {error && <p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
 
-        {/* ================= CARD 2 : MENSUEL PRO (LE PLUS POPULAIRE) ================= */}
-        <div className="bg-[#1A3A5C] text-white rounded-2xl border-2 border-emerald-400 p-6 sm:p-8 flex flex-col justify-between shadow-[0_8px_30px_rgba(26,58,92,0.18)] relative">
-          {/* Badge Populaire */}
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-emerald-500 text-white text-[11px] font-bold px-3 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-            <Star className="w-3 h-3 fill-current" />
-            <span>{t("pricing_pro_badge")}</span>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                {t("pricing_pro_cat")}
-              </span>
-              {currentPlan === "pro" && (
-                <span className="text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded">
-                  {t("pricing_active_plan")}
-                </span>
-              )}
+        <h2 className="mt-16 text-2xl font-bold tracking-tight">{x.faq}</h2>
+        <dl className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2">
+          {x.q.map(([q, a]) => (
+            <div key={q}>
+              <dt className="font-semibold">{q}</dt>
+              <dd className="mt-1.5 text-white/70">{a}</dd>
             </div>
-
-            <h3 className="text-xl font-bold text-white mb-1">{t("pricing_pro_title")}</h3>
-            <p className="text-xs text-slate-300 mb-4">
-              {t("pricing_pro_desc")}
-            </p>
-
-            <div className="flex items-baseline gap-1 mb-6">
-              <span className="text-3xl sm:text-4xl font-extrabold text-white">
-                {billingCycle === "yearly" ? t("pricing_pro_price_yearly") : t("pricing_pro_price_monthly")}
-              </span>
-              <span className="text-xs text-slate-300">{t("pricing_pro_period")}</span>
-            </div>
-
-            {/* Features List */}
-            <ul className="space-y-3 text-xs sm:text-sm text-slate-200 border-t border-white/10 pt-6 mb-8">
-              <li className="flex items-center gap-2.5 font-semibold text-white">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{t("pricing_pro_f1")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{t("pricing_pro_f2")}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{t("pricing_pro_f3")}</span>
-              </li>
-            </ul>
-          </div>
-
-          {/* Bouton d'accès illimité Stripe Officiel */}
-          <div className="w-full flex flex-col items-center justify-center min-h-[50px] rounded-lg overflow-hidden [&>stripe-buy-button]:w-full">
-            {React.createElement("stripe-buy-button", {
-              "buy-button-id": "buy_btn_1UCJzZIhxtlG92jqGtqjogl2",
-              "publishable-key": "pk_live_51U0Ss4IhxtlG92jqDsVzKEMkW2O0LAyD96YEgx4ym30rSDA5DYji8t7XcPRvKuKxa2OyJQ0jmXJDhBDaDNAJUCO400sdB2qKD2",
-              ...(user?.uid ? { "client-reference-id": user.uid } : {}),
-              ...(user?.email ? { "customer-email": user.email } : {}),
-            })}
-          </div>
-        </div>
-
-      </div>
-
-      {/* Mini FAQ Pricing */}
-      <div className="bg-slate-50 rounded-2xl p-6 sm:p-8 border border-slate-200 max-w-3xl mx-auto">
-        <h3 className="text-lg font-bold text-[#1A3A5C] mb-4 text-center">
-          {t("pricing_faq_title")}
-        </h3>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-700">
-          <div>
-            <h4 className="font-semibold text-slate-900 mb-1">{t("pricing_faq_q1")}</h4>
-            <p className="text-slate-600 leading-relaxed">
-              {t("pricing_faq_a1")}
-            </p>
-          </div>
-          <div>
-            <h4 className="font-semibold text-slate-900 mb-1">{t("pricing_faq_q2")}</h4>
-            <p className="text-slate-600 leading-relaxed">
-              {t("pricing_faq_a2")}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* Redirection vers l'Espace Client Externe */}
-      <div className="mt-8 text-center">
-        <p className="text-xs sm:text-sm text-slate-500">
-          Vous disposez déjà d'un abonnement actif ?{" "}
-          <a
-            href={getExternalClientPortalUrl(user?.email || undefined)}
-            target="_blank"
-            rel="noopener noreferrer"
-            id="link-pricing-espace-client"
-            className="font-bold text-[#1A3A5C] hover:text-emerald-700 underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer transition-colors"
-          >
-            <span>Accéder à mon espace client (factures & gestion)</span>
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </p>
+          ))}
+        </dl>
+        {signedIn && !paid && <div className="mt-10">{manageButton}</div>}
       </div>
     </div>
   );
