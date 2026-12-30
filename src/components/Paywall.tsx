@@ -23,6 +23,8 @@ export const Paywall: React.FC<PaywallProps> = ({ reason, account, onChoose, onC
   const [title, text] =
     reason === "swipes"
       ? ["Continue à swiper sans attendre demain", `Tes ${FREE_SWIPES_PER_DAY} swipes gratuits du jour sont utilisés. Choisis une formule pour continuer maintenant, ou reviens demain.`]
+      : account?.trial
+        ? ["Les candidatures de ton essai sont utilisées", `Tes ${account.applicationsLimit} candidatures d'essai sont prêtes. Le reste se débloque à la fin de l'essai, le ${account.until ? new Date(account.until).toLocaleDateString("fr", { day: "numeric", month: "long" }) : "jour du premier paiement"}. Tes offres restent dans tes matchs.`]
       : pro
         ? ["Tes candidatures du mois sont utilisées", `Tu as préparé ${account.applicationsLimit} candidatures ce mois-ci. Le compteur repart le 1er du mois prochain. Tes offres restent dans tes matchs.`]
         : account?.plan === "pass"

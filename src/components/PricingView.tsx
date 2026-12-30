@@ -5,7 +5,7 @@
 import React, { useState } from "react";
 import { Check, Loader2 } from "lucide-react";
 import type { Account, PlanId } from "../../lib/plans";
-import { pricingTexts } from "../i18n/pricing";
+import { fill, pricingTexts } from "../i18n/pricing";
 import { useLanguage } from "../i18n/LanguageContext";
 import { ApiError, openBillingPortal } from "../utils/api";
 import { PlanChoices } from "./PlanChoices";
@@ -55,7 +55,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ account, signedIn, can
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.07] px-5 py-4">
             <p>
               {x.current} : <strong>{account.plan === "pass" ? x.pass : "Pro"}</strong>
-              <span className="text-white/65">, {x.status.replace("{date}", until || "").replace("{left}", String(account.applicationsLeft)).replace("{limit}", String(account.applicationsLimit))}</span>
+              <span className="text-white/65">, {fill(account.trial ? (account.ending ? x.trial.statusEnding : x.trial.status) : x.status, language, { date: until || "", left: account.applicationsLeft, limit: account.applicationsLimit })}</span>
             </p>
             {manageButton}
           </div>

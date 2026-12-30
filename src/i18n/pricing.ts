@@ -1,4 +1,4 @@
-import { FREE_APPLICATIONS as F, FREE_SWIPES_PER_DAY as S, PLANS } from "../../lib/plans";
+import { FREE_APPLICATIONS as F, FREE_SWIPES_PER_DAY as S, PLANS, TRIAL } from "../../lib/plans";
 
 const P = PLANS.pass.applications;
 const M = PLANS.month.applications;
@@ -24,6 +24,15 @@ const fr = {
   choose: "Choisir",
   current: "Ta formule",
   status: "valable jusqu'au {date}, {left} candidatures restantes sur {limit}",
+  trial: {
+    title: "Essaie Pro gratuitement pendant {days} jours",
+    text: "Rien à payer aujourd'hui. Ensuite {price} par mois, sauf si tu résilies avant la fin de l'essai.",
+    features: ["Swipes illimités", "{n} candidatures pendant l'essai : CV et lettre", "Carte bancaire demandée, un seul essai par personne"],
+    cta: "Commencer mon essai gratuit",
+    skip: "Continuer sans carte",
+    status: "essai gratuit jusqu'au {date}, puis {price} par mois. {left} candidatures restantes sur {limit}",
+    statusEnding: "essai gratuit jusqu'au {date}, sans prélèvement ensuite. {left} candidatures restantes sur {limit}",
+  },
   best: "Le moins cher par mois",
   manage: "Gérer mon abonnement",
   countsAs: "Une candidature = un CV et une lettre pour une offre. En refaire une avec l'IA compte aussi ; la modifier toi-même ne compte pas.",
@@ -38,6 +47,7 @@ const fr = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "Le paiement n'est pas encore ouvert. Réessaie un peu plus tard.",
     ALREADY_ACTIVE: "Tu as déjà une formule active.",
+    TRIAL_USED: "Tu as déjà utilisé ton essai gratuit. Choisis une formule pour continuer.",
     other: "La page de paiement ne s'est pas ouverte. Réessaie dans un instant.",
   },
 };
@@ -64,6 +74,15 @@ const en: PricingTexts = {
   choose: "Choose",
   current: "Your plan",
   status: "valid until {date}, {left} of {limit} applications left",
+  trial: {
+    title: "Try Pro free for {days} days",
+    text: "Nothing to pay today. Then {price} per month, unless you cancel before the trial ends.",
+    features: ["Unlimited swipes", "{n} applications during the trial: resume and letter", "Card required, one trial per person"],
+    cta: "Start my free trial",
+    skip: "Continue without a card",
+    status: "free trial until {date}, then {price} per month. {left} of {limit} applications left",
+    statusEnding: "free trial until {date}, no charge after that. {left} of {limit} applications left",
+  },
   best: "Lowest monthly price",
   manage: "Manage my subscription",
   countsAs: "One application = one resume and one letter for one job. Redoing it with AI counts too; editing it yourself does not.",
@@ -78,6 +97,7 @@ const en: PricingTexts = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "Payments are not open yet. Please try again later.",
     ALREADY_ACTIVE: "You already have an active plan.",
+    TRIAL_USED: "You have already used your free trial. Choose a plan to continue.",
     other: "The payment page did not open. Please try again in a moment.",
   },
 };
@@ -103,6 +123,15 @@ const es: PricingTexts = {
   choose: "Elegir",
   current: "Tu plan",
   status: "válido hasta el {date}, quedan {left} de {limit} candidaturas",
+  trial: {
+    title: "Prueba Pro gratis durante {days} días",
+    text: "Hoy no pagas nada. Después, {price} al mes, salvo que canceles antes del final de la prueba.",
+    features: ["Deslizamientos ilimitados", "{n} candidaturas durante la prueba: CV y carta", "Se pide tarjeta, una sola prueba por persona"],
+    cta: "Empezar mi prueba gratis",
+    skip: "Continuar sin tarjeta",
+    status: "prueba gratis hasta el {date}, después {price} al mes. Quedan {left} de {limit} candidaturas",
+    statusEnding: "prueba gratis hasta el {date}, sin cobro después. Quedan {left} de {limit} candidaturas",
+  },
   best: "El precio mensual más bajo",
   manage: "Gestionar mi suscripción",
   countsAs: "Una candidatura = un CV y una carta para una oferta. Rehacerla con IA también cuenta; editarla tú mismo no.",
@@ -117,6 +146,7 @@ const es: PricingTexts = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "El pago aún no está abierto. Inténtalo más tarde.",
     ALREADY_ACTIVE: "Ya tienes un plan activo.",
+    TRIAL_USED: "Ya has usado tu prueba gratis. Elige un plan para continuar.",
     other: "La página de pago no se ha abierto. Inténtalo de nuevo en un momento.",
   },
 };
@@ -142,6 +172,15 @@ const de: PricingTexts = {
   choose: "Auswählen",
   current: "Dein Tarif",
   status: "gültig bis {date}, noch {left} von {limit} Bewerbungen",
+  trial: {
+    title: "Teste Pro {days} Tage kostenlos",
+    text: "Heute zahlst du nichts. Danach {price} pro Monat, wenn du nicht vor Ende der Testphase kündigst.",
+    features: ["Unbegrenzte Swipes", "{n} Bewerbungen in der Testphase: Lebenslauf und Anschreiben", "Karte erforderlich, eine Testphase pro Person"],
+    cta: "Kostenlos testen",
+    skip: "Ohne Karte weiter",
+    status: "kostenlos bis {date}, danach {price} pro Monat. Noch {left} von {limit} Bewerbungen",
+    statusEnding: "kostenlos bis {date}, danach keine Abbuchung. Noch {left} von {limit} Bewerbungen",
+  },
   best: "Niedrigster Monatspreis",
   manage: "Mein Abo verwalten",
   countsAs: "Eine Bewerbung = ein Lebenslauf und ein Anschreiben für eine Stelle. Neu erstellen mit KI zählt auch, selbst bearbeiten nicht.",
@@ -156,6 +195,7 @@ const de: PricingTexts = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "Zahlungen sind noch nicht möglich. Versuche es später erneut.",
     ALREADY_ACTIVE: "Du hast bereits einen aktiven Tarif.",
+    TRIAL_USED: "Du hast deine Testphase schon genutzt. Wähle einen Tarif, um weiterzumachen.",
     other: "Die Zahlungsseite wurde nicht geöffnet. Versuche es gleich noch einmal.",
   },
 };
@@ -181,6 +221,15 @@ const it: PricingTexts = {
   choose: "Scegli",
   current: "Il tuo piano",
   status: "valido fino al {date}, {left} candidature rimaste su {limit}",
+  trial: {
+    title: "Prova Pro gratis per {days} giorni",
+    text: "Oggi non paghi nulla. Poi {price} al mese, salvo disdetta prima della fine della prova.",
+    features: ["Swipe illimitati", "{n} candidature durante la prova: CV e lettera", "Carta richiesta, una sola prova a persona"],
+    cta: "Inizia la prova gratuita",
+    skip: "Continua senza carta",
+    status: "prova gratuita fino al {date}, poi {price} al mese. {left} candidature rimaste su {limit}",
+    statusEnding: "prova gratuita fino al {date}, nessun addebito dopo. {left} candidature rimaste su {limit}",
+  },
   best: "Il prezzo mensile più basso",
   manage: "Gestisci il mio abbonamento",
   countsAs: "Una candidatura = un CV e una lettera per un'offerta. Rifarla con l'IA conta; modificarla da solo no.",
@@ -195,6 +244,7 @@ const it: PricingTexts = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "Il pagamento non è ancora attivo. Riprova più tardi.",
     ALREADY_ACTIVE: "Hai già un piano attivo.",
+    TRIAL_USED: "Hai già usato la prova gratuita. Scegli un piano per continuare.",
     other: "La pagina di pagamento non si è aperta. Riprova tra poco.",
   },
 };
@@ -220,6 +270,15 @@ const pt: PricingTexts = {
   choose: "Escolher",
   current: "O teu plano",
   status: "válido até {date}, restam {left} de {limit} candidaturas",
+  trial: {
+    title: "Experimenta o Pro grátis durante {days} dias",
+    text: "Hoje não pagas nada. Depois, {price} por mês, a não ser que canceles antes do fim do teste.",
+    features: ["Swipes ilimitados", "{n} candidaturas durante o teste: CV e carta", "Cartão necessário, um só teste por pessoa"],
+    cta: "Começar o meu teste grátis",
+    skip: "Continuar sem cartão",
+    status: "teste grátis até {date}, depois {price} por mês. Restam {left} de {limit} candidaturas",
+    statusEnding: "teste grátis até {date}, sem cobrança depois. Restam {left} de {limit} candidaturas",
+  },
   best: "O preço mensal mais baixo",
   manage: "Gerir a minha subscrição",
   countsAs: "Uma candidatura = um CV e uma carta para uma vaga. Refazê-la com IA também conta; editá-la tu mesmo não.",
@@ -234,6 +293,7 @@ const pt: PricingTexts = {
   errors: {
     PAYMENT_NOT_CONFIGURED: "O pagamento ainda não está disponível. Tenta mais tarde.",
     ALREADY_ACTIVE: "Já tens um plano ativo.",
+    TRIAL_USED: "Já usaste o teste grátis. Escolhe um plano para continuar.",
     other: "A página de pagamento não abriu. Tenta de novo daqui a pouco.",
   },
 };
@@ -243,3 +303,10 @@ export const pricingTexts = (language: string): PricingTexts => ALL[language] ||
 
 export const formatPrice = (cents: number, language: string) =>
   new Intl.NumberFormat(language, { style: "currency", currency: "EUR" }).format(cents / 100);
+
+/** Remplace {days}, {n}, {price} et les valeurs fournies. */
+export const fill = (text: string, language: string, values: Record<string, string | number> = {}) =>
+  Object.entries({ days: TRIAL.days, n: TRIAL.applications, price: formatPrice(PLANS.month.amount, language), ...values }).reduce(
+    (result, [key, value]) => result.replace(`{${key}}`, String(value)),
+    text
+  );

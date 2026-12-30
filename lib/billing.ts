@@ -8,7 +8,7 @@
  */
 import Stripe from "stripe";
 import type { AuthUser } from "./authToken.js";
-import { FREE_APPLICATIONS, PLANS, type Account, type PlanId } from "./plans.js";
+import { FREE_APPLICATIONS, PLANS, TRIAL, type Account, type PlanId } from "./plans.js";
 
 const DAY = 86400;
 /** Affiché sur les paiements JobMatch à la place du nom du compte Stripe. */
@@ -85,6 +85,16 @@ async function readState(stripe: Stripe, user: AuthUser): Promise<State> {
   };
 
   const subscription = subscriptions.data.find(isRunning);
+  // Essai réservé aux personnes qui n'ont jamais eu d'abonnement JobMatch
+  const trialAvailable = !subscriptions.data.some((s) => s.metadata?.firebaseUid);
+  if (subscription?.status === "trialing") {
+    const end = subscription.trial_end ?? subscription.items.data[0]?.current_period_end;
+    return build("pro", `trial:${subscription.id}`, TRIAL.applications, {
+      trial: true,
+      ...(end ? { until: new Date(end * 1000).toISOString() } : {}),
+      ending: Boolean(subscription.cancel_at_period_end || subscription.cancel_at),
+    });
+  }
   if (subscription) {
     const end = subscription.cancel_at ?? subscription.items.data[0]?.current_period_end;
     return build("pro", new Date().toISOString().slice(0, 7), PLANS.month.applications, {
@@ -99,9 +109,9 @@ async function readState(stripe: Stripe, user: AuthUser): Promise<State> {
     const charge = typeof intent?.latest_charge === "object" ? intent?.latest_charge : null;
     if (charge?.refunded || charge?.disputed) continue;
     const end = (charge?.created ?? session.created) + PLANS.pass.days! * DAY;
-    if (end > now) return build("pass", session.id, PLANS.pass.applications, { until: new Date(end * 1000).toISOString(), ending: true });
+    if (end > now) return build("pass", session.id, PLANS.pass.applications, { until: new Date(end * 1000).toISOString(), ending: true, trialAvailable });
   }
-  return build("free", "free", FREE_APPLICATIONS);
+  return build("free", "free", FREE_APPLICATIONS, { trialAvailable });
 }
 
 const localAccount = (uid: string): Account => ({
@@ -170,10 +180,19 @@ async function getPriceId(stripe: Stripe, planId: PlanId): Promise<string> {
   return price.id;
 }
 
-/** Adresse de la page de paiement, ou null si l'utilisateur est déjà abonné. */
-export async function createCheckout(stripe: Stripe, user: AuthUser, planId: PlanId, siteUrl: string, locale: string): Promise<string | null> {
+interface CheckoutRequest {
+  planId: PlanId;
+  /** Essai gratuit de Pro mensuel */
+  trial: boolean;
+  siteUrl: string;
+  locale: string;
+}
+
+/** Adresse de la page de paiement, ou la raison du refus. */
+export async function createCheckout(stripe: Stripe, user: AuthUser, { planId, trial, siteUrl, locale }: CheckoutRequest): Promise<{ url: string | null } | { error: "ALREADY_ACTIVE" | "TRIAL_USED" }> {
   const { account, customer } = await inTurn(user.uid, () => readState(stripe, user));
-  if (account.plan === "pro" || (account.plan === "pass" && planId === "pass" && account.applicationsLeft > 0)) return null;
+  if (account.plan === "pro" || (account.plan === "pass" && planId === "pass" && account.applicationsLeft > 0)) return { error: "ALREADY_ACTIVE" };
+  if (trial && !account.trialAvailable) return { error: "TRIAL_USED" };
   const metadata = { planId, firebaseUid: user.uid };
   const recurring = Boolean(PLANS[planId].months);
   const session = await stripe.checkout.sessions.create({
@@ -185,11 +204,17 @@ export async function createCheckout(stripe: Stripe, user: AuthUser, planId: Pla
     branding_settings: { display_name: BRAND.name, button_color: BRAND.button, background_color: BRAND.background },
     locale: locale as Stripe.Checkout.SessionCreateParams.Locale,
     metadata,
-    ...(recurring ? { subscription_data: { metadata } } : { payment_intent_data: { metadata, statement_descriptor_suffix: BRAND.statement } }),
+    ...(recurring
+      ? {
+          // La carte est demandée même quand rien n'est dû aujourd'hui
+          payment_method_collection: "always" as const,
+          subscription_data: { metadata, ...(trial ? { trial_period_days: TRIAL.days } : {}) },
+        }
+      : { payment_intent_data: { metadata, statement_descriptor_suffix: BRAND.statement } }),
     success_url: `${siteUrl}/swipe?paiement=ok`,
     cancel_url: `${siteUrl}/pricing?paiement=annule`,
   });
-  return session.url;
+  return { url: session.url };
 }
 
 /** Espace Stripe : factures, carte, résiliation. */

@@ -16,13 +16,16 @@ interface NavbarProps {
   onNavigate: (view: ViewState) => void;
   user: User | null;
   onOpenAuth: () => void;
+  /** Absent quand l'essai a déjà été utilisé ou qu'une formule est active */
+  onTry?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ 
   currentView, 
   onNavigate, 
   user,
-  onOpenAuth
+  onOpenAuth,
+  onTry
 }) => {
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -172,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* CTA Principal */}
           <button
-            onClick={() => handleNavClick("swipe")}
+            onClick={() => (onTry ? onTry() : handleNavClick("swipe"))}
             id="nav-btn-try-free"
             className={`hidden sm:flex text-[13px] font-semibold px-4 py-2 whitespace-nowrap transition-all active:scale-98 items-center gap-1.5 cursor-pointer ${
               dark
@@ -181,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${dark ? "" : "text-emerald-400"}`} />
-            <span>{t("nav_try_free")}</span>
+            <span>{onTry ? t("nav_try_free") : t("nav_swipe")}</span>
           </button>
 
           {/* Mobile Menu Toggle */}
@@ -227,6 +230,18 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {t("nav_faq")}
           </button>
+          {onTry && (
+            <button
+              id="mobile-nav-try-free"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onTry();
+              }}
+              className={`${mobileLinkClass} sm:hidden`}
+            >
+              {t("nav_try_free")}
+            </button>
+          )}
           {!user && (
             <button
               onClick={() => {

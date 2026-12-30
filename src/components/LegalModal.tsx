@@ -107,6 +107,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                   - <strong>Pass 7 jours (9,90 € TTC, paiement unique)</strong> : swipes illimités et 25 candidatures. Le pass ne se renouvelle pas.<br />
                   - <strong>Pro mensuel (19,90 € TTC / mois)</strong> : swipes illimités et 100 candidatures par mois.<br />
                   - <strong>Pro 3 mois (39,90 € TTC tous les 3 mois)</strong> : swipes illimités et 100 candidatures par mois.<br />
+                  - <strong>Essai gratuit de Pro mensuel (3 jours)</strong> : swipes illimités et 10 candidatures. Une carte bancaire est demandée et un seul essai est possible par personne. Sans résiliation avant la fin de l'essai, l'abonnement Pro mensuel commence et 19,90 € TTC sont prélevés chaque mois.<br />
                   Une candidature correspond à un CV et une lettre préparés pour une offre. Refaire une candidature avec l'IA compte comme une nouvelle candidature. Les abonnements Pro se renouvellent automatiquement jusqu'à leur résiliation.
                 </p>
 

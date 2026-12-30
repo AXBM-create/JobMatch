@@ -450,12 +450,13 @@ app.post("/api/checkout", async (req: Request, res: Response) => {
     const user = await verifyAuth(req.headers.authorization);
     if (!user) return res.status(401).json({ error: "AUTH_REQUIRED" });
     const planId = req.body?.planId;
-    if (!isPlanId(planId)) return res.status(400).json({ error: "UNKNOWN_PLAN" });
+    const trial = req.body?.trial === true;
+    if (!isPlanId(planId) || (trial && planId !== "month")) return res.status(400).json({ error: "UNKNOWN_PLAN" });
     const stripe = getStripe();
     if (!stripe) return res.status(503).json({ error: "PAYMENT_NOT_CONFIGURED" });
     const locale = LANGUAGE_NAMES[req.body?.language] ? req.body.language : "auto";
-    const url = await createCheckout(stripe, user, planId, getReturnUrl(req), locale);
-    return url ? res.json({ url }) : res.status(409).json({ error: "ALREADY_ACTIVE" });
+    const result = await createCheckout(stripe, user, { planId, trial, siteUrl: getReturnUrl(req), locale });
+    return "error" in result ? res.status(409).json(result) : res.json(result);
   } catch (error: any) {
     console.error("[Billing] checkout:", error?.message);
     return res.status(502).json({ error: "PAYMENT_FAILED" });

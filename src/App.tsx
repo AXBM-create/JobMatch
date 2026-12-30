@@ -21,6 +21,7 @@ import { isValidApplication } from "./utils/application";
 import { METADATA_DICTIONARY, updateDOMMetaTags } from "./seo/metadata";
 import { trackEvent, trackPageView } from "./utils/analytics";
 import { ApiError, fetchAccount, openCheckout } from "./utils/api";
+import { TrialModal } from "./components/TrialModal";
 import { Paywall, type PaywallReason } from "./components/Paywall";
 import { useLanguage } from "./i18n/LanguageContext";
 import { pricingTexts } from "./i18n/pricing";
@@ -50,7 +51,8 @@ export default function App() {
   const [checkoutError, setCheckoutError] = useState("");
   const [paymentReturn, setPaymentReturn] = useState<string | null>(() => new URLSearchParams(window.location.search).get("paiement"));
   const accountRequest = useRef(0);
-  const pendingPlan = useRef<PlanId | null>(null);
+  const pendingPlan = useRef<{ plan: PlanId; trial: boolean } | null>(null);
+  const [showTrial, setShowTrial] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
@@ -117,28 +119,29 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
-  const choosePlan = async (plan: PlanId) => {
-    trackEvent("begin_checkout", { currency: "EUR", value: PLANS[plan].amount / 100, items: [{ item_id: plan, item_name: PLANS[plan].name }] });
+  const choosePlan = async (plan: PlanId, trial = false) => {
+    trackEvent("begin_checkout", { currency: "EUR", value: trial ? 0 : PLANS[plan].amount / 100, items: [{ item_id: plan, item_name: PLANS[plan].name }] });
     if (!auth.currentUser) {
-      pendingPlan.current = plan;
+      pendingPlan.current = { plan, trial };
       setPaywall(null);
+      setShowTrial(false);
       setShowAuthModal(true);
       return;
     }
     try {
-      await openCheckout(plan, language);
+      await openCheckout(plan, language, trial);
     } catch (e) {
-      if (e instanceof ApiError && e.code === "ALREADY_ACTIVE") refreshAccount();
+      if (e instanceof ApiError && ["ALREADY_ACTIVE", "TRIAL_USED"].includes(e.code)) refreshAccount();
       throw e;
     }
   };
 
   const handleSignedIn = () => {
     setShowAuthModal(false);
-    const plan = pendingPlan.current;
+    const pending = pendingPlan.current;
     pendingPlan.current = null;
-    if (!plan) return;
-    openCheckout(plan, language).catch((e) => {
+    if (!pending) return;
+    openCheckout(pending.plan, language, pending.trial).catch((e) => {
       console.error("Checkout failed", e);
       setCheckoutError(e instanceof ApiError ? e.code : "other");
       navigate("pricing");
@@ -167,7 +170,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f9fb] flex flex-col justify-between text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
-      <Navbar currentView={currentView} onNavigate={navigate} user={user} onOpenAuth={() => setShowAuthModal(true)} />
+      <Navbar currentView={currentView} onNavigate={navigate} user={user} onOpenAuth={() => setShowAuthModal(true)} onTry={!user || (account?.trialAvailable && account.plan === "free") ? () => setShowTrial(true) : undefined} />
 
       <main className="flex-1 w-full">
         {(paymentReturn && paymentReturn !== "annule") || checkoutError ? (
@@ -176,7 +179,9 @@ export default function App() {
               {checkoutError
                 ? pricingTexts(language).errors[checkoutError as "other"] || pricingTexts(language).errors.other
                 : paymentReturn === "confirmed"
-                  ? "Paiement confirmé. Tes swipes sont illimités et tes candidatures sont débloquées."
+                  ? account?.trial
+                    ? "Ton essai gratuit a commencé. Tes swipes sont illimités."
+                    : "Paiement confirmé. Tes swipes sont illimités et tes candidatures sont débloquées."
                   : paymentReturn === "pending"
                     ? "Ton paiement met plus de temps que prévu à être confirmé. Recharge la page dans une minute."
                     : user
@@ -222,7 +227,7 @@ export default function App() {
         )}
 
         {currentView === "pricing" && (
-          <PricingView account={account} signedIn={Boolean(user)} canceled={paymentReturn === "annule"} onStartFree={() => navigate("swipe")} onChoose={choosePlan} />
+          <PricingView account={account} signedIn={Boolean(user)} canceled={paymentReturn === "annule"} onStartFree={() => navigate("swipe")} onChoose={(plan) => choosePlan(plan)} />
         )}
 
         {currentView === "not-found" && <NotFoundView onNavigateHome={() => navigate("landing")} onNavigateSwipe={() => navigate("swipe")} />}
@@ -234,7 +239,17 @@ export default function App() {
           pendingPlan.current = null;
           setShowAuthModal(false);
         }} onSuccess={handleSignedIn} />
-      {paywall && <Paywall reason={paywall} account={account} onChoose={choosePlan} onClose={() => setPaywall(null)} />}
+      {showTrial && (
+        <TrialModal
+          onStart={() => choosePlan("month", true)}
+          onSkip={() => {
+            setShowTrial(false);
+            navigate("swipe");
+          }}
+          onClose={() => setShowTrial(false)}
+        />
+      )}
+      {paywall && <Paywall reason={paywall} account={account} onChoose={(plan) => choosePlan(plan)} onClose={() => setPaywall(null)} />}
       <LegalModal isOpen={legalModalTab !== null} initialTab={legalModalTab || "cgv"} onClose={() => setLegalModalTab(null)} />
       {showRegenerateModal && currentApplication && (
         <RegenerateModal application={currentApplication} onClose={() => setShowRegenerateModal(false)} onRegenerateComplete={(a) => {

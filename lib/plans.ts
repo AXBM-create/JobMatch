@@ -2,6 +2,9 @@
 export const FREE_SWIPES_PER_DAY = 20;
 export const FREE_APPLICATIONS = 3;
 
+/** Essai gratuit de Pro mensuel : carte demandée, une seule fois par personne. */
+export const TRIAL = { days: 3, applications: 10 } as const;
+
 export type PlanId = "pass" | "month" | "quarter";
 
 export interface Plan {
@@ -33,4 +36,8 @@ export interface Account {
   until?: string;
   /** L'abonnement s'arrêtera à cette date */
   ending?: boolean;
+  /** Essai gratuit en cours : premier paiement à la date `until`, sauf résiliation */
+  trial?: boolean;
+  /** L'utilisateur n'a encore jamais eu d'abonnement */
+  trialAvailable?: boolean;
 }

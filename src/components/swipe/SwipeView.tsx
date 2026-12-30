@@ -557,7 +557,7 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ signedIn, account, savedAp
           <div>
             {account && data.matches.length > 0 && (
               <p id="sw-left" className="mb-4 text-sm text-white/65">
-                {account.applicationsLeft} candidature{account.applicationsLeft > 1 ? "s" : ""} restante{account.applicationsLeft > 1 ? "s" : ""} sur {account.applicationsLimit}{account.plan === "pro" ? " ce mois-ci" : ""}
+                {account.applicationsLeft} candidature{account.applicationsLeft > 1 ? "s" : ""} restante{account.applicationsLeft > 1 ? "s" : ""} sur {account.applicationsLimit}{account.trial ? " pendant l'essai" : account.plan === "pro" ? " ce mois-ci" : ""}
               </p>
             )}
             {data.matches.length + others.length === 0 && <p className="py-16 text-center text-white/65">Swipe une offre à droite : ta candidature se prépare ici.</p>}

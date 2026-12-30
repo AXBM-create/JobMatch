@@ -26,8 +26,8 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
 
 export const fetchAccount = () => api<Account>("/api/account");
 
-export async function openCheckout(planId: PlanId, language: string) {
-  const { url } = await api<{ url: string }>("/api/checkout", { planId, language });
+export async function openCheckout(planId: PlanId, language: string, trial = false) {
+  const { url } = await api<{ url: string }>("/api/checkout", { planId, language, trial });
   window.location.assign(url);
 }
 
