@@ -53,6 +53,14 @@ export default function App() {
   const accountRequest = useRef(0);
   const pendingPlan = useRef<{ plan: PlanId; trial: boolean } | null>(null);
   const [showTrial, setShowTrial] = useState(false);
+  // Pas d'essai proposé tant que le paiement est fermé : le bouton mène alors aux offres
+  const [paymentsOpen, setPaymentsOpen] = useState(false);
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((h) => setPaymentsOpen(h.payments === "test" || h.payments === "live"))
+      .catch(() => {});
+  }, []);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showRegenerateModal, setShowRegenerateModal] = useState(false);
   const [showSendModal, setShowSendModal] = useState(false);
@@ -170,7 +178,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f7f9fb] flex flex-col justify-between text-slate-900 selection:bg-emerald-100 selection:text-emerald-900">
-      <Navbar currentView={currentView} onNavigate={navigate} user={user} onOpenAuth={() => setShowAuthModal(true)} onTry={!user || (account?.trialAvailable && account.plan === "free") ? () => setShowTrial(true) : undefined} />
+      <Navbar currentView={currentView} onNavigate={navigate} user={user} onOpenAuth={() => setShowAuthModal(true)} onTry={paymentsOpen && (!user || (account?.trialAvailable && account.plan === "free")) ? () => setShowTrial(true) : undefined} />
 
       <main className="flex-1 w-full">
         {(paymentReturn && paymentReturn !== "annule") || checkoutError ? (

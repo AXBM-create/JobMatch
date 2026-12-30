@@ -184,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Sparkles className={`w-3.5 h-3.5 ${dark ? "" : "text-emerald-400"}`} />
-            <span>{onTry ? t("nav_try_free") : t("nav_swipe")}</span>
+            <span>{onTry || !user ? t("nav_try_free") : t("nav_swipe")}</span>
           </button>
 
           {/* Mobile Menu Toggle */}
