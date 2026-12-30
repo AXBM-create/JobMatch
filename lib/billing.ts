@@ -18,6 +18,11 @@ let client: Stripe | null = null;
 export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY?.trim() || "";
   if (!/^(sk|rk)_(test|live)_/.test(key)) return null;
+  // Une clé de test sur le site public offrirait Pro à quiconque utilise une carte de test
+  if (process.env.VERCEL_ENV === "production" && !/^(sk|rk)_live_/.test(key)) {
+    console.error("[Billing] Test key ignored in production");
+    return null;
+  }
   return (client ??= new Stripe(key, { timeout: 12000, maxNetworkRetries: 2, httpClient: Stripe.createFetchHttpClient() }));
 }
 
