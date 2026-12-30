@@ -9,13 +9,15 @@ interface FooterProps {
   onOpenLegalModal?: (tab: "cgv" | "privacy" | "mentions") => void;
   onNavigateGuides?: (slug?: string) => void;
   onNavigatePillar?: () => void;
+  /** Colle le footer à la section précédente (landing sombre) */
+  flush?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onOpenLegalModal, onNavigateGuides, onNavigatePillar }) => {
+export const Footer: React.FC<FooterProps> = ({ onOpenLegalModal, onNavigateGuides, onNavigatePillar, flush = false }) => {
   const { t } = useLanguage();
 
   return (
-    <footer id="main-footer" className="w-full bg-white border-t border-slate-200/80 py-8 mt-16 text-xs text-slate-500">
+    <footer id="main-footer" className={`w-full bg-white border-t border-slate-200/80 py-8 text-xs text-slate-500 ${flush ? "" : "mt-16"}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center gap-6">
         {/* Product Hunt Badge */}
         <div id="product-hunt-badge" className="flex items-center justify-center">

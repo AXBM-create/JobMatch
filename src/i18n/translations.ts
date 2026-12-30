@@ -38,7 +38,6 @@ export const translations = {
     hero_desc: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement ton CV et ta lettre de motivation pour passer les filtres ATS et maximiser tes chances d'entretien.",
     hero_cta_free: "Essayer gratuitement — sans carte bancaire",
     hero_cta_sample: "Voir un exemple en direct",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14 800 candidatures générées",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidentiel",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -77,9 +76,6 @@ export const translations = {
     feature_edit_desc: "Ajuste chaque phrase ou demande à l'IA d'affiner un paragraphe spécifique d'un simple clic.",
 
     // Testimonials
-    testimonials_badge: "Ils ont trouvé leur job",
-    testimonials_title: "Recommandé par des milliers de candidats",
-    testimonials_subtitle: "Découvrez comment JobMatch a transformé leur recherche d'emploi.",
 
     // FAQ
     faq_badge: "Foire Aux Questions",
@@ -278,7 +274,6 @@ export const translations = {
     hero_desc: "Our AI analyzes the target job post and automatically customizes your resume and cover letter to bypass ATS filters and maximize interview callbacks.",
     hero_cta_free: "Try for free — no credit card needed",
     hero_cta_sample: "View live sample",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14,800 applications generated",
     hero_proof_rgpd: "GDPR Compliant & 100% Confidential",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -317,9 +312,6 @@ export const translations = {
     feature_edit_desc: "Adjust any phrase or ask AI to polish specific sections with a single click.",
 
     // Testimonials
-    testimonials_badge: "They got hired",
-    testimonials_title: "Recommended by thousands of job seekers",
-    testimonials_subtitle: "Discover how JobMatch transformed their job hunt.",
 
     // FAQ
     faq_badge: "Frequently Asked Questions",
@@ -518,7 +510,6 @@ export const translations = {
     hero_desc: "Nuestra inteligencia artificial analiza la oferta objetivo y adapta automáticamente tu currículum y carta de presentación para superar los filtros ATS y multiplicar tus entrevistas.",
     hero_cta_free: "Probar gratis — sin tarjeta bancaria",
     hero_cta_sample: "Ver ejemplo en vivo",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14.800 candidaturas generadas",
     hero_proof_rgpd: "Conforme RGPD y 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -557,9 +548,6 @@ export const translations = {
     feature_edit_desc: "Ajusta cualquier frase o pide a la IA que pula un párrafo específico con un solo clic.",
 
     // Testimonials
-    testimonials_badge: "Consiguieron empleo",
-    testimonials_title: "Recomendado por miles de candidatos",
-    testimonials_subtitle: "Descubre cómo JobMatch transformó su búsqueda de empleo.",
 
     // FAQ
     faq_badge: "Preguntas Frecuentes",
@@ -758,7 +746,6 @@ export const translations = {
     hero_desc: "Künstliche Intelligenz analysiert die Stellenausschreibung und passt deinen Lebenslauf und dein Anschreiben automatisch an, um ATS-Filter zu bestehen und deine Interviewchancen zu maximieren.",
     hero_cta_free: "Kostenlos testen — keine Kreditkarte nötig",
     hero_cta_sample: "Live-Beispiel ansehen",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14.800 erstellte Bewerbungen",
     hero_proof_rgpd: "DSGVO-konform & 100% vertraulich",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -797,9 +784,6 @@ export const translations = {
     feature_edit_desc: "Passe jeden Satz an oder lass die KI einzelne Absätze mit einem Klick verfeinern.",
 
     // Testimonials
-    testimonials_badge: "Erfolgreich vermittelt",
-    testimonials_title: "Von tausenden Bewerbern empfohlen",
-    testimonials_subtitle: "Erfahre, wie JobMatch ihre Jobsuche revolutioniert hat.",
 
     // FAQ
     faq_badge: "Häufig gestellte Fragen",
@@ -998,7 +982,6 @@ export const translations = {
     hero_desc: "La nostra intelligenza artificiale analizza l'annuncio di lavoro e adatta automaticamente il tuo CV e la lettera di presentazione per superare i filtri ATS e massimizzare i colloqui.",
     hero_cta_free: "Prova gratis — nessuna carta richiesta",
     hero_cta_sample: "Vedi esempio in tempo reale",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14.800 candidature generate",
     hero_proof_rgpd: "Conforme GDPR & 100% Riservato",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -1037,9 +1020,6 @@ export const translations = {
     feature_edit_desc: "Modifica qualsiasi frase o chiedi all'IA di perfezionare paragrafi con un solo clic.",
 
     // Testimonials
-    testimonials_badge: "Hanno trovato lavoro",
-    testimonials_title: "Consigliato da migliaia di candidati",
-    testimonials_subtitle: "Scopri come JobMatch ha trasformato la loro ricerca di lavoro.",
 
     // FAQ
     faq_badge: "Domande Frequenti",
@@ -1238,7 +1218,6 @@ export const translations = {
     hero_desc: "A nossa inteligência artificial analisa a oferta de emprego alvo e adapta automaticamente o teu currículo e carta de apresentação para superar os filtros ATS e multiplicar as tuas entrevistas.",
     hero_cta_free: "Experimentar grátis — sem cartão de crédito",
     hero_cta_sample: "Ver exemplo ao vivo",
-    hero_proof_rating: "4.9/5",
     hero_proof_count: "+14.800 candidaturas geradas",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
@@ -1277,9 +1256,6 @@ export const translations = {
     feature_edit_desc: "Ajusta qualquer frase ou pede à IA para melhorar partes específicas com apenas um clique.",
 
     // Testimonials
-    testimonials_badge: "Conseguiram o emprego",
-    testimonials_title: "Recomendado por milhares de candidatos",
-    testimonials_subtitle: "Descobre como o JobMatch transformou a sua procura de emprego.",
 
     // FAQ
     faq_badge: "Perguntas Frequentes",

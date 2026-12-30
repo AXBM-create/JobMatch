@@ -32,6 +32,22 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { t } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
+  // La landing est sombre : la navigation s'y adapte, les autres écrans restent clairs
+  const dark = currentView === "landing";
+  const linkClass = (active = false) =>
+    `px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors rounded-md cursor-pointer ${
+      dark
+        ? active
+          ? "text-white"
+          : "text-white/65 hover:text-white"
+        : active
+          ? "text-[#1A3A5C] font-bold bg-slate-100/80"
+          : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
+    }`;
+  const mobileLinkClass = `block w-full text-left px-3 py-2.5 text-sm font-semibold rounded-lg cursor-pointer ${
+    dark ? "text-white/90 hover:bg-white/10" : "text-slate-800 hover:bg-slate-100"
+  }`;
+
   const handleLogout = async () => {
     try {
       await signOut(auth);
@@ -57,8 +73,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${
+        dark ? `${mobileMenuOpen ? "bg-[#141414]" : "bg-[#141414]/95"} border-white/10` : "bg-white/95 border-slate-200/90"
+      }`}>
+      <div className={`${dark ? "max-w-[1440px] lg:px-16" : "max-w-7xl lg:px-8"} mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3`}>
         
         {/* Logo */}
         <div 
@@ -66,19 +84,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="cursor-pointer transition-transform duration-200 active:scale-98"
           id="nav-logo"
         >
-          <Logo size="md" showBadge={false} />
+          <Logo size="md" showBadge={false} variant={dark ? "light" : "dark"} />
         </div>
 
         {/* Center Navigation Links */}
-        <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+        <nav className="hidden xl:flex items-center gap-0.5">
           <button
             onClick={() => handleNavClick("landing")}
             id="nav-tab-landing"
-            className={`px-3 py-2 text-sm font-medium transition-all rounded-lg cursor-pointer ${
-              currentView === "landing"
-                ? "text-[#1A3A5C] font-bold bg-slate-100/80"
-                : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
-            }`}
+            className={linkClass(currentView === "landing")}
           >
             {t("nav_home")}
           </button>
@@ -86,11 +100,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("dashboard")}
             id="nav-tab-dashboard"
-            className={`px-3 py-2 text-sm font-medium transition-all rounded-lg cursor-pointer ${
-              currentView === "dashboard" || currentView === "onboarding" || currentView === "editor"
-                ? "text-[#1A3A5C] font-bold bg-slate-100/80"
-                : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
-            }`}
+            className={linkClass(currentView === "dashboard" || currentView === "onboarding" || currentView === "editor")}
           >
             {t("nav_dashboard")}
           </button>
@@ -98,7 +108,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("landing", "how-it-works")}
             id="nav-tab-how-it-works"
-            className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50 rounded-lg transition-all cursor-pointer"
+            className={linkClass()}
           >
             {t("nav_how_it_works")}
           </button>
@@ -106,11 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("pricing")}
             id="nav-tab-pricing"
-            className={`px-3 py-2 text-sm font-medium transition-all rounded-lg cursor-pointer ${
-              currentView === "pricing"
-                ? "text-[#1A3A5C] font-bold bg-slate-100/80"
-                : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
-            }`}
+            className={linkClass(currentView === "pricing")}
           >
             {t("nav_pricing")}
           </button>
@@ -118,11 +124,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("guides")}
             id="nav-tab-guides"
-            className={`px-3 py-2 text-sm font-medium transition-all rounded-lg cursor-pointer ${
-              currentView === "guides" || currentView === "ats-guide" || currentView === "long-tail-guide"
-                ? "text-[#1A3A5C] font-bold bg-slate-100/80"
-                : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
-            }`}
+            className={linkClass(currentView === "guides" || currentView === "ats-guide" || currentView === "long-tail-guide")}
           >
             Guides & Conseils ATS
           </button>
@@ -130,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("landing", "faq")}
             id="nav-tab-faq"
-            className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50 rounded-lg transition-all cursor-pointer"
+            className={linkClass()}
           >
             {t("nav_faq")}
           </button>
@@ -139,11 +141,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={() => handleNavClick("history")}
               id="nav-tab-history"
-              className={`px-3 py-2 text-sm font-medium transition-all rounded-lg cursor-pointer ${
-                currentView === "history"
-                  ? "text-[#1A3A5C] font-bold bg-slate-100/80"
-                  : "text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50"
-              }`}
+              className={linkClass(currentView === "history")}
             >
               {t("nav_history")}
             </button>
@@ -155,7 +153,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             id="nav-link-espace-client"
-            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-[#1A3A5C] hover:bg-slate-50 rounded-lg transition-all"
+            className={`hidden 2xl:inline-flex items-center gap-1.5 ${linkClass()}`}
             title="Accéder à votre espace client (factures, gestion de l'abonnement)"
           >
             <span>Espace Client</span>
@@ -165,11 +163,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <LanguageSelector variant="nav" />
+          <LanguageSelector variant="nav" dark={dark} />
 
           {user ? (
             <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 px-3 py-1 bg-slate-100 rounded-full border border-slate-200 text-xs text-slate-800">
+              <div className={`flex items-center gap-2 px-3 py-1 rounded-full border text-xs ${
+                dark ? "bg-white/10 border-white/15 text-white" : "bg-slate-100 border-slate-200 text-slate-800"
+              }`}>
                 {user.photoURL ? (
                   <img
                     src={user.photoURL}
@@ -191,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 onClick={handleLogout}
                 title={t("nav_logout")}
-                className="text-slate-500 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
+                className={`p-2 rounded-lg transition-colors cursor-pointer ${dark ? "text-white/65 hover:text-white hover:bg-white/10" : "text-slate-500 hover:text-red-600 hover:bg-red-50"}`}
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -200,7 +200,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onOpenAuth}
               id="nav-btn-login"
-              className="text-sm font-semibold text-slate-700 hover:text-[#1A3A5C] px-3 py-2 transition-colors cursor-pointer"
+              className={`hidden sm:block text-[13px] font-semibold px-2 py-2 transition-colors cursor-pointer ${dark ? "text-white/85 hover:text-white" : "text-slate-700 hover:text-[#1A3A5C]"}`}
             >
               {t("nav_login")}
             </button>
@@ -210,9 +210,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             onClick={() => handleNavClick("dashboard")}
             id="nav-btn-try-free"
-            className="bg-[#1A3A5C] hover:bg-[#132B45] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg transition-all shadow-2xs hover:shadow active:scale-98 flex items-center gap-1.5 cursor-pointer"
+            className={`hidden sm:flex text-[13px] font-semibold px-4 py-2 whitespace-nowrap transition-all active:scale-98 items-center gap-1.5 cursor-pointer ${
+              dark
+                ? "bg-emerald-500 hover:bg-emerald-400 text-[#0a0a0a] rounded-sm"
+                : "bg-[#1A3A5C] hover:bg-[#132B45] text-white rounded-lg"
+            }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
+            <Sparkles className={`w-3.5 h-3.5 ${dark ? "" : "text-emerald-400"}`} />
             <span>{t("nav_try_free")}</span>
           </button>
 
@@ -220,7 +224,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-lg cursor-pointer"
+            aria-label="Menu"
+            aria-expanded={mobileMenuOpen}
+            className={`xl:hidden p-2 rounded-lg cursor-pointer ${dark ? "text-white" : "text-slate-600 hover:text-slate-900"}`}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -229,41 +235,55 @@ export const Navbar: React.FC<NavbarProps> = ({
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-2 pb-4 space-y-1">
+        <div className={`xl:hidden border-t px-4 pt-2 pb-4 space-y-1 ${dark ? "border-white/10 bg-[#141414]" : "border-slate-200 bg-white"}`}>
           <button
             onClick={() => handleNavClick("landing")}
-            className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className={mobileLinkClass}
           >
             {t("nav_home")}
           </button>
           <button
             onClick={() => handleNavClick("dashboard")}
-            className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className={mobileLinkClass}
           >
             {t("nav_dashboard")}
           </button>
           <button
             onClick={() => handleNavClick("landing", "how-it-works")}
-            className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className={mobileLinkClass}
           >
             {t("nav_how_it_works")}
           </button>
           <button
             onClick={() => handleNavClick("pricing")}
-            className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className={mobileLinkClass}
           >
             {t("nav_pricing")}
           </button>
+          <button onClick={() => handleNavClick("guides")} className={mobileLinkClass}>
+            Guides & Conseils ATS
+          </button>
           <button
             onClick={() => handleNavClick("landing", "faq")}
-            className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+            className={mobileLinkClass}
           >
             {t("nav_faq")}
           </button>
+          {!user && (
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenAuth();
+              }}
+              className={`${mobileLinkClass} sm:hidden`}
+            >
+              {t("nav_login")}
+            </button>
+          )}
           {user && (
             <button
               onClick={() => handleNavClick("history")}
-              className="block w-full text-left px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100 cursor-pointer"
+              className={mobileLinkClass}
             >
               {t("nav_history")}
             </button>
@@ -273,10 +293,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             id="mobile-nav-link-espace-client"
-            className="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-slate-800 rounded-lg hover:bg-slate-100"
+            className={`${mobileLinkClass} !flex items-center justify-between`}
           >
             <span className="flex items-center gap-2">
-              <UserCheck className="w-4 h-4 text-[#1A3A5C]" />
+              <UserCheck className="w-4 h-4 text-emerald-500" />
               <span>Espace Client</span>
             </span>
             <ExternalLink className="w-3.5 h-3.5 text-slate-400" />

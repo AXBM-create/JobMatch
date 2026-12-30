@@ -530,9 +530,6 @@ export const PillarGuideView: React.FC<PillarGuideViewProps> = ({
               Découvrir la page d'accueil
             </button>
           </div>
-          <p className="text-xs text-slate-400">
-            Note de satisfaction : 4.9/5 basée sur plus de 14 800 avis vérifiés.
-          </p>
         </div>
       </div>
     </div>

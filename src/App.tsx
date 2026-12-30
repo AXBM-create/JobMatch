@@ -764,7 +764,8 @@ export default function App() {
           </main>
 
           {/* Footer */}
-          <Footer 
+          <Footer
+            flush={currentView === "landing"}
             onOpenLegalModal={(tab) => setLegalModalTab(tab)}
             onNavigatePillar={() => {
               setCurrentView("pillar-guide");

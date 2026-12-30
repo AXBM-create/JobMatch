@@ -5,9 +5,10 @@ import { Language } from "../i18n/translations";
 
 interface LanguageSelectorProps {
   variant?: "nav" | "compact" | "footer";
+  dark?: boolean;
 }
 
-export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = "nav" }) => {
+export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = "nav", dark = false }) => {
   const { language, setLanguage, supportedLanguages } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -73,7 +74,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = "n
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 bg-slate-100/90 hover:bg-slate-200/90 border border-slate-200/80 rounded-lg transition-all active:scale-95"
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium border rounded-lg transition-all active:scale-95 ${
+          dark
+            ? "text-white bg-white/10 hover:bg-white/15 border-white/15"
+            : "text-slate-700 hover:text-slate-900 bg-slate-100/90 hover:bg-slate-200/90 border-slate-200/80"
+        }`}
         id="nav-lang-selector"
         title="Changer de langue / Change language"
       >
