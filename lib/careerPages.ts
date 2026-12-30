@@ -217,8 +217,8 @@ async function inParallel<T>(items: T[], task: (item: T) => Promise<void>) {
   }));
 }
 
-export async function searchCareerPages(prefs: JobPreferences): Promise<JobOffer[]> {
-  const selected = BOARDS.filter((b) => b.countries.includes(prefs.country));
+async function refreshBoards(country: Country): Promise<Board[]> {
+  const selected = BOARDS.filter((b) => b.countries.includes(country));
   let failures = 0;
 
   await inParallel(selected, async (board) => {
@@ -233,7 +233,20 @@ export async function searchCareerPages(prefs: JobPreferences): Promise<JobOffer
     }
   });
   if (failures === selected.length && selected.every((b) => !cache.has(`${b.ats}/${b.id}`))) throw new Error("No career page responded");
+  return selected;
+}
 
+/** Toutes les offres d'un pays et d'une ville, sans filtre de métier ni texte complet. */
+export async function collectCareerOffers(country: Country, city: string): Promise<(JobOffer & { country: Country })[]> {
+  const selected = await refreshBoards(country);
+  return selected
+    .flatMap((b) => cache.get(`${b.ats}/${b.id}`)?.offers || [])
+    .filter((o) => o.country === country && inCity(o, city))
+    .map(({ detailUrl: _detailUrl, ...o }) => ({ ...o, location: shortLocation(o, city) }));
+}
+
+export async function searchCareerPages(prefs: JobPreferences): Promise<JobOffer[]> {
+  const selected = await refreshBoards(prefs.country);
   const candidates = selected
     .flatMap((b) => cache.get(`${b.ats}/${b.id}`)?.offers || [])
     .filter((o) => o.country === prefs.country && inCity(o, prefs.city));

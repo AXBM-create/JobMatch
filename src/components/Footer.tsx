@@ -37,6 +37,22 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegalModal, flush = false 
           </a>
         </div>
 
+        <nav aria-label="Offres d'emploi" className="w-full pt-4 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          {[
+            ["/emploi", "Toutes les offres"],
+            ["/emploi/developpeur", "Développeur"],
+            ["/emploi/product-manager", "Product Manager"],
+            ["/emploi/commercial", "Commercial"],
+            ["/emploi/marketing", "Marketing"],
+            ["/emploi/paris", "Paris"],
+            ["/emploi/montreal", "Montréal"],
+            ["/emploi/toronto", "Toronto"],
+            ["/swipe-emploi", "Chercher en swipant"],
+          ].map(([href, label]) => (
+            <a key={href} href={href} className="hover:text-slate-900 hover:underline">{label}</a>
+          ))}
+        </nav>
+
         <div className="w-full flex flex-col md:flex-row items-center justify-between gap-6 pt-4 border-t border-slate-100">
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <Logo size="sm" showBadge={false} />

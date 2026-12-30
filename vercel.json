@@ -55,12 +55,12 @@
     },
     {
       "source": "/cv-developpeur",
-      "destination": "/",
+      "destination": "/emploi/developpeur",
       "permanent": true
     },
     {
       "source": "/cv-commercial",
-      "destination": "/",
+      "destination": "/emploi/commercial",
       "permanent": true
     },
     {
@@ -80,6 +80,18 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/emploi",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/emploi/:slug",
+      "destination": "/api/index"
+    },
+    {
+      "source": "/swipe-emploi",
+      "destination": "/api/index"
+    },
     {
       "source": "/api/(.*)",
       "destination": "/api/index"

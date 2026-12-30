@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://www.jobmatch.company/</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.jobmatch.company/swipe</loc><changefreq>weekly</changefreq></url>
-  <url><loc>https://www.jobmatch.company/pricing</loc><changefreq>weekly</changefreq></url>
+  <url><loc>https://www.jobmatch.company/</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/developpeur</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/product-manager</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/chef-de-projet</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/commercial</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/comptable</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/marketing</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/data</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/support-client</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/paris</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/lyon</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/montreal</loc></url>
+  <url><loc>https://www.jobmatch.company/emploi/toronto</loc></url>
+  <url><loc>https://www.jobmatch.company/swipe-emploi</loc></url>
+  <url><loc>https://www.jobmatch.company/swipe</loc></url>
+  <url><loc>https://www.jobmatch.company/pricing</loc></url>
 </urlset>

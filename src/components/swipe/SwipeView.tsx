@@ -62,14 +62,28 @@ const EMPTY: Saved = {
 
 const today = () => new Date().toLocaleDateString("sv-SE");
 
+/** Critères transmis par une page /emploi ou une annonce : /swipe?metier=...&ville=...&pays=fr */
+function criteriaFromUrl(): Partial<Saved> | null {
+  const params = new URLSearchParams(window.location.search);
+  const titles = (params.get("metier") || "").slice(0, 200);
+  const city = (params.get("ville") || "").slice(0, 80);
+  const country = params.get("pays");
+  if (!titles && !city) return null;
+  return {
+    ...(titles ? { titles } : {}),
+    city,
+    ...(country === "fr" || country === "ca" ? { country } : {}),
+  };
+}
+
 function load(): Saved {
   try {
     const saved = { ...EMPTY, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") } as Saved;
     // Une génération interrompue par la fermeture de la page peut être relancée
     saved.matches = saved.matches.map((m) => (m.status === "generating" || m.status === "waiting" ? { ...m, status: "failed" } : m));
-    return saved;
+    return { ...saved, ...criteriaFromUrl() };
   } catch {
-    return EMPTY;
+    return { ...EMPTY, ...criteriaFromUrl() };
   }
 }
 
@@ -104,7 +118,7 @@ interface SwipeViewProps {
 export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplications, onDeleteSaved, onOpenPricing, onApplicationReady, onOpenApplication }) => {
   const { language } = useLanguage();
   const [data, setData] = useState<Saved>(load);
-  const [step, setStep] = useState<Step>(() => (data.configured ? "deck" : "profile"));
+  const [step, setStep] = useState<Step>(() => (criteriaFromUrl() ? (data.candidate ? "preferences" : "profile") : data.configured ? "deck" : "profile"));
   const [offers, setOffers] = useState<MatchedOffer[]>([]);
   const [exit, setExit] = useState<{ id: string; direction: "left" | "right" } | null>(null);
   const [search, setSearch] = useState<"idle" | "loading" | "error" | "unavailable">("idle");
@@ -126,6 +140,11 @@ export const SwipeView: React.FC<SwipeViewProps> = ({ isPaidUser, savedApplicati
 
   const usedToday = data.swipes.day === today() ? data.swipes.count : 0;
   const remaining = isPaidUser ? Infinity : Math.max(0, FREE_SWIPES_PER_DAY - usedToday);
+
+  // Les critères de l'adresse ne servent qu'une fois : un rechargement garde les choix du candidat
+  useEffect(() => {
+    if (criteriaFromUrl()) window.history.replaceState({}, "", window.location.pathname);
+  }, []);
 
   // --- Profil ---------------------------------------------------------------
   const importCv = async (file?: File) => {

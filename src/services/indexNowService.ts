@@ -27,6 +27,20 @@ export interface IndexNowResult {
  */
 export const PRIMARY_INDEXNOW_URLS: string[] = [
   "https://www.jobmatch.company/",
+  "https://www.jobmatch.company/emploi",
+  "https://www.jobmatch.company/emploi/developpeur",
+  "https://www.jobmatch.company/emploi/product-manager",
+  "https://www.jobmatch.company/emploi/chef-de-projet",
+  "https://www.jobmatch.company/emploi/commercial",
+  "https://www.jobmatch.company/emploi/comptable",
+  "https://www.jobmatch.company/emploi/marketing",
+  "https://www.jobmatch.company/emploi/data",
+  "https://www.jobmatch.company/emploi/support-client",
+  "https://www.jobmatch.company/emploi/paris",
+  "https://www.jobmatch.company/emploi/lyon",
+  "https://www.jobmatch.company/emploi/montreal",
+  "https://www.jobmatch.company/emploi/toronto",
+  "https://www.jobmatch.company/swipe-emploi",
   "https://www.jobmatch.company/swipe",
   "https://www.jobmatch.company/pricing",
 ];

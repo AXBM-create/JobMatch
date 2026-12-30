@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import Stripe from "stripe";
 import { INDEXNOW_KEY, submitToIndexNow, PRIMARY_INDEXNOW_URLS } from "./src/services/indexNowService.js";
+import { findSeoPage, renderSeoPage } from "./lib/seoRender.js";
 import { rankOffers } from "./lib/jobMatching.js";
 import { cleanPreferences, searchJobs } from "./lib/jobSources.js";
 import { cleanJob, cleanProfile, enforceFacts, extractDocxText } from "./lib/resumeSafety.js";
@@ -169,6 +170,21 @@ async function generateWithModelFallback(
 
   throw lastError || new Error("All Gemini models failed to respond");
 }
+
+// Pages publiques par métier et par ville, avec les offres du moment
+app.get(["/emploi", "/emploi/:slug", "/swipe-emploi"], async (req: Request, res: Response) => {
+  const page = findSeoPage(req.path);
+  if (!page) {
+    return res
+      .status(404)
+      .type("html")
+      .send('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Page introuvable | JobMatch</title><p>Cette page n\'existe pas. <a href="/emploi">Voir les offres d\'emploi</a></p></html>');
+  }
+  const { html, complete } = await renderSeoPage(page);
+  // Servie depuis le cache Vercel, rafraîchie en arrière-plan ; une page sans offres n'est gardée qu'une minute
+  res.setHeader("Cache-Control", complete ? "public, max-age=0, s-maxage=21600, stale-while-revalidate=604800" : "public, max-age=0, s-maxage=60");
+  return res.type("html").send(html);
+});
 
 // Offres correspondant aux préférences du candidat
 app.post("/api/jobs/search", async (req: Request, res: Response) => {
