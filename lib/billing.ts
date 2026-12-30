@@ -16,6 +16,10 @@ export function getStripe(): Stripe | null {
   return (client ??= new Stripe(key, { timeout: 12000, maxNetworkRetries: 2, httpClient: Stripe.createFetchHttpClient() }));
 }
 
+/** État affichable du paiement, sans rien révéler de la clé. */
+export const getPaymentMode = (): "off" | "test" | "live" =>
+  !getStripe() ? "off" : /^(sk|rk)_live_/.test(process.env.STRIPE_SECRET_KEY!.trim()) ? "live" : "test";
+
 // Sans Stripe (aperçus, développement) : essai gratuit compté en mémoire, aucun accès payant
 const localUsage = new Map<string, number>();
 const customerIds = new Map<string, string>();

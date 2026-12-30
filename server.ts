@@ -5,7 +5,7 @@ import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import { INDEXNOW_KEY, submitToIndexNow, PRIMARY_INDEXNOW_URLS } from "./src/services/indexNowService.js";
 import { findSeoPage, renderSeoPage } from "./lib/seoRender.js";
 import { verifyAuth, type AuthUser } from "./lib/authToken.js";
-import { createCheckout, createPortal, getAccount, getStripe, reserveApplication } from "./lib/billing.js";
+import { createCheckout, createPortal, getAccount, getPaymentMode, getStripe, reserveApplication } from "./lib/billing.js";
 import { isPlanId } from "./lib/plans.js";
 import { rankOffers } from "./lib/jobMatching.js";
 import { cleanPreferences, searchJobs } from "./lib/jobSources.js";
@@ -58,7 +58,7 @@ export function getSiteBaseUrl(): string {
 
 // Health check endpoint
 app.get("/api/health", (_req: Request, res: Response) => {
-  res.json({ status: "ok", service: "JobMatch", domain: "jobmatch.company", siteUrl: getSiteBaseUrl(), time: new Date().toISOString() });
+  res.json({ status: "ok", service: "JobMatch", domain: "jobmatch.company", siteUrl: getSiteBaseUrl(), payments: getPaymentMode(), time: new Date().toISOString() });
 });
 
 // IndexNow Key Verification Route (HTTP 200 with raw key)
