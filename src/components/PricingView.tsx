@@ -55,8 +55,7 @@ export const PricingView: React.FC<PricingViewProps> = ({ account, signedIn, can
           <div className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/[0.07] px-5 py-4">
             <p>
               {x.current} : <strong>{account.plan === "pass" ? x.pass : "Pro"}</strong>
-              {until && <span className="text-white/65">, {until}</span>}
-              <span className="text-white/65"> · {account.applicationsLeft} / {account.applicationsLimit}</span>
+              <span className="text-white/65">, {x.status.replace("{date}", until || "").replace("{left}", String(account.applicationsLeft)).replace("{limit}", String(account.applicationsLimit))}</span>
             </p>
             {manageButton}
           </div>
