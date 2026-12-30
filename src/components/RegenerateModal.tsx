@@ -16,12 +16,12 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
   const [instruction, setInstruction] = useState("");
   const [targetScope, setTargetScope] = useState<"all" | "cover" | "resume">("all");
   const [tone, setTone] = useState(application.tone || "Professionnel & Axé Résultats");
-  const [language, setLanguage] = useState<"fr" | "en" | "es" | "de">(application.language || "fr");
+  const [language, setLanguage] = useState<ApplicationResult["language"]>(application.language || "fr");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const presets = [
-    "Rendre les réalisations plus percutantes avec des métriques chiffrées",
+    "Rendre les réalisations plus percutantes, sans ajouter d'information",
     "Mettre l'accent sur le leadership et la gestion d'équipe",
     "Traduire et adapter l'ensemble en Anglais (US/UK)",
     "Raccourcir la lettre de motivation pour un format ultra-direct (3 paragraphes)",
@@ -44,16 +44,20 @@ export const RegenerateModal: React.FC<RegenerateModalProps> = ({
             phone: application.resume.personalInfo.phone,
             location: application.resume.personalInfo.location,
             avatarUrl: application.resume.personalInfo.avatarUrl,
+            linkedin: application.resume.personalInfo.linkedin,
+            website: application.resume.personalInfo.website,
             summary: application.resume.summary,
             experiences: application.resume.experiences,
             skills: application.resume.skills,
             education: application.resume.education,
+            languages: application.resume.languages,
+            certifications: application.resume.certifications,
           },
           jobDetails: {
             jobTitle: application.targetJob.title,
             companyName: application.targetJob.company,
             location: application.targetJob.location,
-            description: application.targetJob.description + (instruction ? `\nInstructions spécifiques de refonte: ${instruction}` : ""),
+            description: (application.targetJob.description || "") + (instruction ? `\nInstructions spécifiques de refonte: ${instruction}` : ""),
           },
           options: {
             language,

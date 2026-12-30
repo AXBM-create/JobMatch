@@ -5,8 +5,8 @@
  * Choix Techniques & SEO :
  * - Progressive Disclosure (Étape 1/2 -> Étape 2/2) : Réduit la charge cognitive et améliore le taux de conversion.
  * - Accessibilité : Formulaires balisés avec labels HTML, attributs for/id stricts, zones de drag & drop avec retours visuels clairs.
- * - Extraction Intelligente : Analyse les URLs de jobs (LinkedIn, Indeed, etc.) et extrait automatiquement les métadonnées et mots-clés ATS.
- * - Support Fichiers Réel : Drag & drop PDF/DOCX avec simulation d'extraction de profil ou utilisation de profils candidats types.
+ * - Offre : le candidat colle le texte de l'annonce (les sites d'emploi bloquent la lecture automatique des liens).
+ * - CV : le PDF/DOCX est lu par /api/parse-cv, puis le candidat vérifie et corrige les informations extraites.
  */
 
 import React, { useState, useRef, useEffect } from "react";
@@ -31,10 +31,61 @@ import {
   MapPin,
   Trash2
 } from "lucide-react";
-import { PRESET_PROFILES, PRESET_JOBS } from "../data/mockData";
-import { CandidateFormInput, JobFormInput, UserProfile, GenerationDraft } from "../types";
+import { CandidateFormInput, JobFormInput, UserProfile, GenerationDraft, ExperienceItem, EducationItem } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Breadcrumbs } from "./Breadcrumbs";
+
+const EMPTY_CANDIDATE: CandidateFormInput = {
+  fullName: "",
+  title: "",
+  email: "",
+  phone: "",
+  location: "",
+  linkedin: "",
+  website: "",
+  summary: "",
+  experiences: [],
+  education: [],
+  skillsText: "",
+  languagesText: "",
+  certificationsText: "",
+};
+
+const EMPTY_JOB: JobFormInput = {
+  jobTitle: "",
+  companyName: "",
+  companyAddress: "",
+  hiringManagerName: "",
+  jobDescription: "",
+  jobUrl: "",
+};
+
+const MIN_JOB_DESCRIPTION = 80;
+// Limite de Vercel : 4,5 Mo par requête, et l'encodage base64 ajoute un tiers
+const MAX_CV_BYTES = 3 * 1024 * 1024;
+
+const CV_MIME_TYPES: Record<string, string> = {
+  pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+};
+
+const PARSE_ERRORS: Record<string, string> = {
+  UNSUPPORTED_FILE: "Format non pris en charge. Envoie un CV en PDF ou en Word (.docx).",
+  UNREADABLE_CV: "Nous n'avons pas trouvé de parcours dans ce fichier. Essaie un autre fichier ou remplis les champs ci-dessous.",
+  TOO_LARGE: "Le fichier dépasse la limite de 3 Mo.",
+};
+
+const readAsBase64 = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+
+const inputClass =
+  "w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium text-[#1F2937] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]";
+const labelClass = "block text-[11px] font-semibold text-slate-500 mb-1";
 
 interface DashboardCreatorProps {
   onGenerate: (candidate: CandidateFormInput, job: JobFormInput, options: { language: string; tone: string }, upload: GenerationDraft["upload"]) => void;
@@ -68,9 +119,6 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
   // Multi-step onboarding state: Step 1 (Job offer URL/Details) -> Step 2 (CV Upload & Options)
   const [currentStep, setCurrentStep] = useState<1 | 2>(failedDraft ? 2 : 1);
 
-  const [selectedProfileId, setSelectedProfileId] = useState("alexandre");
-  const [selectedJobId, setSelectedJobId] = useState("innovatetech");
-
   const [language, setLanguage] = useState<string>(failedDraft?.options.language || uiLang || "fr");
   const [tone, setTone] = useState<string>(failedDraft?.options.tone || "Professionnel & Axé Résultats");
 
@@ -84,103 +132,35 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
   }, [uiLang]);
 
   // CV Parsing / Upload state
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>(failedDraft ? failedDraft.upload.name : "CV_Alexandre_Dubois.pdf");
-  const [uploadedFileSize, setUploadedFileSize] = useState<string | null>(failedDraft ? failedDraft.upload.size : "142 Ko");
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(failedDraft ? failedDraft.upload.name : null);
+  const [uploadedFileSize, setUploadedFileSize] = useState<string | null>(failedDraft ? failedDraft.upload.size : null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Job form state
-  const [jobUrlInput, setJobUrlInput] = useState(failedDraft ? failedDraft.job.jobUrl || "" : "https://innovatetech.com/careers/lead-product-designer");
-  const [isUrlValid, setIsUrlValid] = useState(true);
+  const [isParsing, setIsParsing] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const parseRequestRef = useRef(0);
+
+  // Aucune donnée d'exemple : tout vient du candidat
   const [urlError, setUrlError] = useState<string | null>(null);
+  const [candidate, setCandidate] = useState<CandidateFormInput>(failedDraft?.candidate ?? EMPTY_CANDIDATE);
+  const [job, setJob] = useState<JobFormInput>(failedDraft?.job ?? EMPTY_JOB);
 
-  const [candidate, setCandidate] = useState<CandidateFormInput>(failedDraft?.candidate ?? {
-    fullName: PRESET_PROFILES[0].name,
-    title: PRESET_PROFILES[0].title,
-    email: PRESET_PROFILES[0].email,
-    phone: PRESET_PROFILES[0].phone,
-    location: PRESET_PROFILES[0].location,
-    avatarUrl: PRESET_PROFILES[0].avatarUrl,
-    summary: PRESET_PROFILES[0].summary,
-    experienceText: PRESET_PROFILES[0].experienceText,
-    skillsText: PRESET_PROFILES[0].skillsText,
-    educationText: PRESET_PROFILES[0].educationText,
-  });
+  const setField = (field: keyof CandidateFormInput, value: string) =>
+    setCandidate((prev) => ({ ...prev, [field]: value }));
 
-  const [job, setJob] = useState<JobFormInput>(failedDraft?.job ?? {
-    jobTitle: PRESET_JOBS[0].jobTitle,
-    companyName: PRESET_JOBS[0].companyName,
-    companyAddress: PRESET_JOBS[0].companyAddress,
-    hiringManagerName: PRESET_JOBS[0].hiringManagerName,
-    jobDescription: PRESET_JOBS[0].jobDescription,
-    jobUrl: "https://innovatetech.com/careers/lead-product-designer",
-  });
+  const updateExperience = (index: number, patch: Partial<ExperienceItem>) =>
+    setCandidate((prev) => ({
+      ...prev,
+      experiences: prev.experiences.map((e, i) => (i === index ? { ...e, ...patch } : e)),
+    }));
 
-  // Handle URL change with auto preview extraction
-  const handleJobUrlChange = (val: string) => {
-    setJobUrlInput(val);
-    setJob(prev => ({ ...prev, jobUrl: val }));
-    setUrlError(null);
-
-    // Auto-detect or mock job metadata if an URL is pasted
-    if (val.trim().length > 8) {
-      if (val.toLowerCase().includes("tech") || val.toLowerCase().includes("lead")) {
-        setJob(prev => ({
-          ...prev,
-          jobTitle: "Lead Product Designer & UX Strategist",
-          companyName: "InnovateTech",
-          companyAddress: "Paris (Hybride)",
-          jobDescription: "Nous recherchons un Lead Product Designer pour concevoir nos applications SaaS B2B, diriger le Design System et optimiser les parcours utilisateurs avec les équipes produit.",
-        }));
-      } else if (val.toLowerCase().includes("marketing") || val.toLowerCase().includes("growth")) {
-        setJob(prev => ({
-          ...prev,
-          jobTitle: "Growth Marketing Manager",
-          companyName: "NexGen Growth",
-          companyAddress: "Lyon / Remote",
-          jobDescription: "Pilotage des campagnes d'acquisition SEA/SEO, conversion multi-canale, analyse des KPIs et management des opérations marketing digital.",
-        }));
-      }
-    }
-  };
-
-  const handleSelectPresetProfile = (id: string) => {
-    setSelectedProfileId(id);
-    const p = PRESET_PROFILES.find((item) => item.id === id);
-    if (p) {
-      setCandidate({
-        fullName: p.name,
-        title: p.title,
-        email: p.email,
-        phone: p.phone,
-        location: p.location,
-        avatarUrl: p.avatarUrl,
-        summary: p.summary,
-        experienceText: p.experienceText,
-        skillsText: p.skillsText,
-        educationText: p.educationText,
-      });
-      setUploadedFileName(`CV_${p.name.replace(/\s+/g, "_")}.pdf`);
-      setUploadedFileSize("185 Ko");
-    }
-  };
-
-  const handleSelectPresetJob = (id: string) => {
-    setSelectedJobId(id);
-    const j = PRESET_JOBS.find((item) => item.id === id);
-    if (j) {
-      const generatedUrl = `https://${j.companyName.toLowerCase().replace(/\s+/g, "")}.com/careers`;
-      setJob({
-        jobTitle: j.jobTitle,
-        companyName: j.companyName,
-        companyAddress: j.companyAddress,
-        hiringManagerName: j.hiringManagerName,
-        jobDescription: j.jobDescription,
-        jobUrl: generatedUrl,
-      });
-      setJobUrlInput(generatedUrl);
-    }
-  };
+  const updateEducation = (index: number, patch: Partial<EducationItem>) =>
+    setCandidate((prev) => ({
+      ...prev,
+      education: prev.education.map((e, i) => (i === index ? { ...e, ...patch } : e)),
+    }));
 
   // Drag & drop file handler
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -194,35 +174,66 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       processSelectedFile(e.target.files[0]);
+      e.target.value = ""; // permet de renvoyer le même fichier
     }
   };
 
-  const processSelectedFile = (file: File) => {
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Le fichier dépasse la limite de 5 Mo.");
-      return;
-    }
-    const cleanName = file.name.replace(/\.[^/.]+$/, "");
-    setUploadedFileName(file.name);
-    setUploadedFileSize(`${(file.size / 1024).toFixed(0)} Ko`);
+  const processSelectedFile = async (file: File) => {
+    const requestId = ++parseRequestRef.current;
+    setParseError(null);
+    setFormError(null);
+    setUploadedFileName(null);
+    setUploadedFileSize(null);
+    setIsParsing(false);
 
-    // Auto extract candidate name from file
-    const formattedName = cleanName
-      .replace(/^cv[-_ ]*/i, "")
-      .replace(/[-_]/g, " ")
-      .trim();
+    const mimeType = CV_MIME_TYPES[file.name.split(".").pop()?.toLowerCase() || ""];
+    if (!mimeType) return setParseError(PARSE_ERRORS.UNSUPPORTED_FILE);
+    if (file.size > MAX_CV_BYTES) return setParseError(PARSE_ERRORS.TOO_LARGE);
 
-    if (formattedName.length > 2) {
-      setCandidate(prev => ({
-        ...prev,
-        fullName: formattedName.charAt(0).toUpperCase() + formattedName.slice(1),
-      }));
+    setIsParsing(true);
+    try {
+      const response = await fetch("/api/parse-cv", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fileBase64: await readAsBase64(file), mimeType }),
+      });
+      const data = await response.json().catch(() => null);
+      if (requestId !== parseRequestRef.current) return; // un autre fichier a été choisi entre-temps
+      if (!response.ok || !data) throw new Error(data?.error || "PARSING_FAILED");
+
+      setCandidate({
+        fullName: data.fullName || "",
+        title: data.title || "",
+        email: data.email || "",
+        phone: data.phone || "",
+        location: data.location || "",
+        linkedin: data.linkedin || "",
+        website: data.website || "",
+        summary: data.summary || "",
+        experiences: data.experiences || [],
+        education: data.education || [],
+        skillsText: (data.skills || []).join(", "),
+        languagesText: (data.languages || []).join(", "),
+        certificationsText: (data.certifications || []).join(", "),
+      });
+      setUploadedFileName(file.name);
+      setUploadedFileSize(`${Math.max(1, Math.round(file.size / 1024))} Ko`);
+    } catch (error: any) {
+      if (requestId !== parseRequestRef.current) return;
+      console.error("CV parsing failed", error);
+      setParseError(PARSE_ERRORS[error?.message] || "La lecture du CV a échoué. Réessaie ou remplis les champs ci-dessous.");
+    } finally {
+      if (requestId === parseRequestRef.current) setIsParsing(false);
     }
   };
 
   const handleNextStep = () => {
     if (!job.jobTitle.trim() || !job.companyName.trim()) {
       setUrlError("Veuillez indiquer le titre du poste et le nom de l'entreprise.");
+      return;
+    }
+    if (job.jobDescription.trim().length < MIN_JOB_DESCRIPTION) {
+      setUrlError("Colle le texte de l'annonce : c'est lui que l'IA compare à ton CV.");
       return;
     }
     setUrlError(null);
@@ -240,7 +251,14 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
       }
       return;
     }
-    onGenerate(candidate, job, { language, tone }, { name: uploadedFileName, size: uploadedFileSize });
+    const experiences = candidate.experiences.filter((x) => x.role.trim() || x.company.trim());
+    const education = candidate.education.filter((x) => x.degree.trim() || x.school.trim());
+    if (!candidate.fullName.trim() || experiences.length + education.length === 0) {
+      setFormError("Envoie ton CV ou indique au moins ton nom et une expérience ou une formation.");
+      return;
+    }
+    setFormError(null);
+    onGenerate({ ...candidate, experiences, education }, job, { language, tone }, { name: uploadedFileName, size: uploadedFileSize });
   };
 
   return (
@@ -335,114 +353,75 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
                 )}
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1A3A5C] mt-2 mb-2">
-                Colle le lien de l'offre d'emploi cible
+                Colle l'offre d'emploi cible
               </h1>
               <p className="text-sm text-[#6B7280]">
                 L'IA analyse le texte de l'annonce pour extraire les mots-clés, les compétences recherchées et le ton de l'entreprise.
               </p>
             </div>
 
-            {/* Input URL */}
-            <div className="mb-6">
-              <label htmlFor="job-url-input" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                Lien de l'annonce (LinkedIn, Indeed, Welcome to the Jungle...)
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Link2 className="w-5 h-5" />
-                </div>
-                <input
-                  id="job-url-input"
-                  type="url"
-                  value={jobUrlInput}
-                  onChange={(e) => handleJobUrlChange(e.target.value)}
-                  placeholder="https://www.linkedin.com/jobs/view/..."
-                  className="w-full pl-11 pr-4 py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-[#1F2937] placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1A3A5C] focus:border-transparent transition-all"
-                />
-              </div>
-
-              {urlError && (
-                <p className="mt-2 text-xs text-red-600 flex items-center gap-1">
-                  <AlertCircle className="w-3.5 h-3.5" />
-                  <span>{urlError}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Zone de Preview Automatique de l'Offre */}
-            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200/90 mb-6">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <Building className="w-4 h-4 text-[#1A3A5C]" />
-                  <span>Aperçu de l'offre détectée</span>
-                </span>
-                <span className="text-[11px] text-emerald-700 bg-emerald-100 font-semibold px-2 py-0.5 rounded">
-                  ✓ Prêt pour l'analyse
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200/90 mb-8 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="job-title-edit" className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    Poste visé
-                  </label>
+                  <label htmlFor="job-title-edit" className={labelClass}>Poste visé *</label>
                   <input
                     id="job-title-edit"
                     type="text"
                     value={job.jobTitle}
                     onChange={(e) => setJob(prev => ({ ...prev, jobTitle: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-[#1F2937] focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]"
+                    placeholder="Ex. : Responsable marketing"
+                    className={inputClass}
                   />
                 </div>
                 <div>
-                  <label htmlFor="company-name-edit" className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    Entreprise
-                  </label>
+                  <label htmlFor="company-name-edit" className={labelClass}>Entreprise *</label>
                   <input
                     id="company-name-edit"
                     type="text"
                     value={job.companyName}
                     onChange={(e) => setJob(prev => ({ ...prev, companyName: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-[#1F2937] focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]"
+                    placeholder="Nom de l'entreprise"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="job-desc-edit" className="block text-[11px] font-semibold text-slate-500 mb-1">
-                  Description / Compétences clés requises
-                </label>
+                <label htmlFor="job-desc-edit" className={labelClass}>Texte de l'annonce *</label>
                 <textarea
                   id="job-desc-edit"
-                  rows={3}
+                  rows={9}
                   value={job.jobDescription}
                   onChange={(e) => setJob(prev => ({ ...prev, jobDescription: e.target.value }))}
-                  className="w-full p-2.5 bg-white border border-slate-300 rounded-lg text-xs text-[#1F2937] focus:outline-none focus:ring-1 focus:ring-[#1A3A5C] leading-relaxed resize-none"
+                  placeholder="Copie l'annonce complète (missions, profil recherché...) et colle-la ici."
+                  className={`${inputClass} leading-relaxed`}
                 />
               </div>
-            </div>
 
-            {/* Presets rapides d'offres types */}
-            <div className="mb-8">
-              <span className="block text-xs font-semibold text-slate-500 mb-2">
-                Ou choisis un exemple d'offre type pour tester :
-              </span>
-              <div className="flex flex-wrap gap-2">
-                {PRESET_JOBS.map((pj) => (
-                  <button
-                    key={pj.id}
-                    type="button"
-                    onClick={() => handleSelectPresetJob(pj.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-all cursor-pointer ${
-                      selectedJobId === pj.id
-                        ? "bg-[#1A3A5C] text-white border-[#1A3A5C]"
-                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
-                    }`}
-                  >
-                    {pj.jobTitle} ({pj.companyName})
-                  </button>
-                ))}
+              <div>
+                <label htmlFor="job-url-input" className={labelClass}>Lien de l'annonce (facultatif)</label>
+                <div className="relative">
+                  <Link2 className="w-4 h-4 absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
+                  <input
+                    id="job-url-input"
+                    type="url"
+                    value={job.jobUrl}
+                    onChange={(e) => setJob(prev => ({ ...prev, jobUrl: e.target.value }))}
+                    placeholder="https://..."
+                    className={`${inputClass} pl-9`}
+                  />
+                </div>
+                <p className="mt-1 text-[11px] text-slate-500">
+                  Gardé pour retrouver l'annonce. Le lien n'est pas lu automatiquement.
+                </p>
               </div>
+
+              {urlError && (
+                <p role="alert" className="text-xs font-medium text-red-600 flex items-center gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{urlError}</span>
+                </p>
+              )}
             </div>
 
             {/* Bouton Continuer vers Étape 2 */}
@@ -501,7 +480,7 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.docx,.doc"
+                accept=".pdf,.docx"
                 onChange={handleFileChange}
                 className="hidden"
                 id="cv-file-upload-input"
@@ -515,8 +494,18 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
                 Glisse ton CV ici ou clique pour parcourir
               </h3>
               <p className="text-xs text-[#6B7280] mb-3">
-                Formats acceptés : PDF, Word (.docx) — Max 5 Mo
+                Formats acceptés : PDF, Word (.docx) — Max 3 Mo
               </p>
+
+              {isParsing && (
+                <p role="status" className="inline-flex items-center gap-2 text-xs font-semibold text-[#1A3A5C]">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>Lecture de ton CV en cours...</span>
+                </p>
+              )}
+              {parseError && (
+                <p role="alert" className="text-xs font-medium text-red-600">{parseError}</p>
+              )}
 
               {/* Aperçu du Fichier Uploadé */}
               {uploadedFileName && (
@@ -524,69 +513,146 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
                   <FileCheck className="w-4 h-4 text-emerald-600" />
                   <span className="font-semibold">{uploadedFileName}</span>
                   {uploadedFileSize && <span className="text-slate-400">({uploadedFileSize})</span>}
-                  <span className="text-emerald-700 font-medium ml-1">✓ Prêt</span>
+                  <span className="text-emerald-700 font-medium ml-1">✓ Lu</span>
                 </div>
               )}
             </div>
 
-            {/* Profil Détecté / Prérempli */}
-            <div className="bg-slate-50 rounded-xl p-5 border border-slate-200/90 mb-6">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                  <User className="w-4 h-4 text-[#1A3A5C]" />
-                  <span>Informations du candidat</span>
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  Modifiable si besoin
-                </span>
+            {/* Informations extraites du CV, à vérifier par le candidat */}
+            <fieldset disabled={isParsing} className="bg-slate-50 rounded-xl p-5 border border-slate-200/90 mb-6 space-y-5 disabled:opacity-50">
+              <div>
+                <h3 className="text-sm font-bold text-[#1A3A5C] flex items-center gap-1.5">
+                  <User className="w-4 h-4" />
+                  <span>Vérifie tes informations</span>
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-1">
+                  L'IA n'utilise que ce qui est écrit ici. Corrige ou complète si besoin.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                <div>
-                  <label htmlFor="cand-name" className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    Nom & Prénom
-                  </label>
-                  <input
-                    id="cand-name"
-                    type="text"
-                    value={candidate.fullName}
-                    onChange={(e) => setCandidate(prev => ({ ...prev, fullName: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-[#1F2937] focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="cand-title" className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    Titre professionnel actuel
-                  </label>
-                  <input
-                    id="cand-title"
-                    type="text"
-                    value={candidate.title}
-                    onChange={(e) => setCandidate(prev => ({ ...prev, title: e.target.value }))}
-                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-[#1F2937] focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]"
-                  />
-                </div>
-              </div>
-
-              {/* Profils types alternatifs */}
-              <div className="flex items-center gap-2 pt-2 border-t border-slate-200 text-xs">
-                <span className="text-slate-500 text-[11px]">Profils types :</span>
-                {PRESET_PROFILES.map((pp) => (
-                  <button
-                    key={pp.id}
-                    type="button"
-                    onClick={() => handleSelectPresetProfile(pp.id)}
-                    className={`px-2 py-1 text-[11px] font-medium rounded border cursor-pointer ${
-                      selectedProfileId === pp.id
-                        ? "bg-[#1A3A5C] text-white border-[#1A3A5C]"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    {pp.name}
-                  </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {([
+                  ["fullName", "Nom et prénom *"],
+                  ["title", "Titre professionnel actuel"],
+                  ["email", "E-mail"],
+                  ["phone", "Téléphone"],
+                  ["location", "Ville"],
+                  ["linkedin", "LinkedIn"],
+                ] as const).map(([field, label]) => (
+                  <div key={field}>
+                    <label htmlFor={`cand-${field}`} className={labelClass}>{label}</label>
+                    <input
+                      id={`cand-${field}`}
+                      type="text"
+                      value={candidate[field]}
+                      onChange={(e) => setField(field, e.target.value)}
+                      className={inputClass}
+                    />
+                  </div>
                 ))}
               </div>
-            </div>
+
+              <div>
+                <label htmlFor="cand-summary" className={labelClass}>Résumé</label>
+                <textarea
+                  id="cand-summary"
+                  rows={3}
+                  value={candidate.summary}
+                  onChange={(e) => setField("summary", e.target.value)}
+                  className={`${inputClass} leading-relaxed`}
+                />
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-slate-700 mb-2">Expériences</div>
+                <div className="space-y-3">
+                  {candidate.experiences.map((exp, i) => (
+                    <div key={i} className="bg-white border border-slate-200 rounded-lg p-3 space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_9rem_auto] gap-2 items-center">
+                        <input aria-label="Poste" placeholder="Poste" value={exp.role} onChange={(e) => updateExperience(i, { role: e.target.value })} className={inputClass} />
+                        <input aria-label="Entreprise" placeholder="Entreprise" value={exp.company} onChange={(e) => updateExperience(i, { company: e.target.value })} className={inputClass} />
+                        <input aria-label="Période" placeholder="2021 - 2024" value={exp.period} onChange={(e) => updateExperience(i, { period: e.target.value })} className={inputClass} />
+                        <button
+                          type="button"
+                          aria-label="Supprimer cette expérience"
+                          onClick={() => setCandidate((prev) => ({ ...prev, experiences: prev.experiences.filter((_, x) => x !== i) }))}
+                          className="p-2 text-slate-400 hover:text-red-600 cursor-pointer justify-self-end"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <textarea
+                        aria-label="Missions et résultats, un par ligne"
+                        placeholder="Missions et résultats, un par ligne"
+                        rows={Math.min(8, Math.max(2, exp.highlights.length + 1))}
+                        value={exp.highlights.join("\n")}
+                        onChange={(e) => updateExperience(i, { highlights: e.target.value.split("\n") })}
+                        className={`${inputClass} leading-relaxed`}
+                      />
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCandidate((prev) => ({ ...prev, experiences: [...prev.experiences, { role: "", company: "", period: "", highlights: [] }] }))}
+                  className="mt-2 text-xs font-semibold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                >
+                  + Ajouter une expérience
+                </button>
+              </div>
+
+              <div>
+                <div className="text-xs font-bold text-slate-700 mb-2">Formations</div>
+                <div className="space-y-2">
+                  {candidate.education.map((edu, i) => (
+                    <div key={i} className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_9rem_auto] gap-2 items-center">
+                      <input aria-label="Diplôme" placeholder="Diplôme" value={edu.degree} onChange={(e) => updateEducation(i, { degree: e.target.value })} className={inputClass} />
+                      <input aria-label="École" placeholder="École" value={edu.school} onChange={(e) => updateEducation(i, { school: e.target.value })} className={inputClass} />
+                      <input aria-label="Année" placeholder="Année" value={edu.year} onChange={(e) => updateEducation(i, { year: e.target.value })} className={inputClass} />
+                      <button
+                        type="button"
+                        aria-label="Supprimer cette formation"
+                        onClick={() => setCandidate((prev) => ({ ...prev, education: prev.education.filter((_, x) => x !== i) }))}
+                        className="p-2 text-slate-400 hover:text-red-600 cursor-pointer justify-self-end"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCandidate((prev) => ({ ...prev, education: [...prev.education, { degree: "", school: "", year: "" }] }))}
+                  className="mt-2 text-xs font-semibold text-emerald-700 hover:text-emerald-900 cursor-pointer"
+                >
+                  + Ajouter une formation
+                </button>
+              </div>
+
+              {([
+                ["skillsText", "Compétences (séparées par des virgules)"],
+                ["languagesText", "Langues (séparées par des virgules)"],
+                ["certificationsText", "Certifications (séparées par des virgules)"],
+              ] as const).map(([field, label]) => (
+                <div key={field}>
+                  <label htmlFor={`cand-${field}`} className={labelClass}>{label}</label>
+                  <textarea
+                    id={`cand-${field}`}
+                    rows={field === "skillsText" ? 3 : 1}
+                    value={candidate[field]}
+                    onChange={(e) => setField(field, e.target.value)}
+                    className={`${inputClass} leading-relaxed`}
+                  />
+                </div>
+              ))}
+            </fieldset>
+
+            {formError && (
+              <p role="alert" id="form-error" className="mb-6 text-sm font-medium text-red-600 flex items-center gap-1.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{formError}</span>
+              </p>
+            )}
 
             {/* Options de Génération : Langue & Ton */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -604,6 +670,8 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
                   <option value="en">English (US / UK / International)</option>
                   <option value="es">Español</option>
                   <option value="de">Deutsch</option>
+                  <option value="it">Italiano</option>
+                  <option value="pt">Português</option>
                 </select>
               </div>
 
@@ -667,7 +735,7 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
 
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || isParsing}
                   id="btn-generate-cv"
                   className={`w-full sm:w-auto px-7 py-3.5 text-white text-sm font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-50 ${
                     freeUsedEffective

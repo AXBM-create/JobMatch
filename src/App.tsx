@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { GeneratedDocsView } from "./components/GeneratedDocsView";
@@ -42,6 +42,12 @@ import {
 } from "./seo/metadata";
 import { trackPageView, trackEvent } from "./utils/analytics";
 
+/** Une candidature incomplète ferait planter l'affichage : on l'ignore */
+const isValidApplication = (app: any): app is ApplicationResult =>
+  Boolean(app?.id && app?.targetJob?.title && app?.targetJob?.company && app?.resume?.personalInfo && Array.isArray(app?.resume?.experiences) && Array.isArray(app?.resume?.skills) && app?.coverLetter?.recipient && Array.isArray(app?.coverLetter?.paragraphs));
+
+const splitList = (value: string) => value.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
+
 export default function App() {
   const [currentView, setCurrentView] = useState<ViewState>("landing");
   const [currentApplication, setCurrentApplication] = useState<ApplicationResult>(DEFAULT_ALEXANDRE_DUBOIS);
@@ -49,6 +55,8 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   // Saisie à restaurer quand la génération a échoué
   const [failedDraft, setFailedDraft] = useState<GenerationDraft | null>(null);
+  // Candidature générée dont le crédit reste à décompter une fois le CV affiché
+  const pendingCreditId = useRef<string | null>(null);
 
   // Selected guide states for deep-linking and SEO
   const [selectedAtsGuide, setSelectedAtsGuide] = useState<AtsSystemData | null>(null);
@@ -177,7 +185,7 @@ export default function App() {
         }
 
         // Load user's cloud applications
-        const cloudHistory = await loadUserApplicationsFromFirestore(currentUser.uid);
+        const cloudHistory = (await loadUserApplicationsFromFirestore(currentUser.uid)).filter(isValidApplication);
         if (cloudHistory.length > 0) {
           setHistory(cloudHistory);
           setCurrentApplication(cloudHistory[0]);
@@ -331,8 +339,21 @@ export default function App() {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            setHistory(parsed);
-            setCurrentApplication(parsed[0]);
+            const valid = parsed.filter(isValidApplication);
+            if (valid.length < parsed.length) {
+              localStorage.setItem("jobmatch_history", JSON.stringify(valid));
+              // L'essai a été décompté pour un CV jamais affiché : on le rend
+              if (!valid.some((app) => app.id !== DEFAULT_ALEXANDRE_DUBOIS.id)) {
+                localStorage.removeItem("jobmatch_free_cv_used");
+                localStorage.removeItem("jobmatch_free_cv_date");
+                setFreeTrialUsedLocal(false);
+                setUserProfile((prev) => (prev?.plan === "starter" ? { ...prev, creditsRemaining: 1, generationsCount: 0 } : prev));
+              }
+            }
+            if (valid.length > 0) {
+              setHistory(valid);
+              setCurrentApplication(valid[0]);
+            }
           }
         }
       } catch (e) {
@@ -406,33 +427,16 @@ export default function App() {
             email: candidateInput.email,
             phone: candidateInput.phone,
             location: candidateInput.location,
-            avatarUrl: candidateInput.avatarUrl,
+            linkedin: candidateInput.linkedin,
+            website: candidateInput.website,
             summary: candidateInput.summary,
-            experiences: [
-              {
-                role: candidateInput.title,
-                company: "Expérience Principale",
-                period: "2021 - Présent",
-                highlights: candidateInput.experienceText.split("\n").filter((l) => l.trim().length > 0),
-              },
-            ],
-            skills: candidateInput.skillsText.split(",").map((s) => s.trim()).filter(Boolean),
-            education: [
-              {
-                degree: "Formation Supérieure",
-                school: candidateInput.educationText || "Université / École",
-                year: "2020",
-              },
-            ],
+            experiences: candidateInput.experiences,
+            education: candidateInput.education,
+            skills: splitList(candidateInput.skillsText),
+            languages: splitList(candidateInput.languagesText),
+            certifications: splitList(candidateInput.certificationsText),
           },
-          targetJob: {
-            jobTitle: jobInput.jobTitle,
-            companyName: jobInput.companyName,
-            companyAddress: jobInput.companyAddress,
-            hiringManagerName: jobInput.hiringManagerName,
-            jobDescription: jobInput.jobDescription,
-            jobUrl: jobInput.jobUrl,
-          },
+          jobDetails: jobInput,
           options,
         }),
       });
@@ -441,17 +445,24 @@ export default function App() {
         throw new Error(`Server returned ${response.status}`);
       }
 
-      const generatedData: ApplicationResult = await response.json();
-      if (!generatedData?.resume || !generatedData?.coverLetter) {
+      const responseData = await response.json();
+      const generatedData: ApplicationResult = {
+        ...responseData,
+        id: "app-" + Date.now(),
+        createdAt: new Date().toISOString(),
+        targetJob: {
+          title: jobInput.jobTitle,
+          company: jobInput.companyName,
+          location: jobInput.companyAddress,
+          description: jobInput.jobDescription,
+          url: jobInput.jobUrl,
+        },
+        language: options.language as ApplicationResult["language"],
+        tone: options.tone,
+      };
+      if (!isValidApplication(generatedData)) {
         throw new Error("Incomplete generation response");
       }
-
-      // Mark free trial as used in localStorage and record date
-      if (typeof window !== "undefined") {
-        localStorage.setItem("jobmatch_free_cv_used", "true");
-        localStorage.setItem("jobmatch_free_cv_date", new Date().toISOString());
-      }
-      setFreeTrialUsedLocal(true);
 
       // Track conversion event in Google Analytics
       trackEvent("generate_application", {
@@ -461,25 +472,12 @@ export default function App() {
         language: options.language,
       });
 
-      // Deduct credit
-      if (user) {
-        try {
-          await consumeUserCredit(user.uid);
-          const updated = await getUserProfile(user.uid);
-          if (updated) setUserProfile(updated);
-        } catch (creditError) {
-          // Le CV est généré : une erreur de compteur ne doit pas le faire perdre
-          console.error("Could not update user credits", creditError);
-        }
-      } else {
-        setUserProfile((prev) => prev ? { ...prev, creditsRemaining: 0, generationsCount: (prev.generationsCount || 0) + 1 } : null);
-      }
-
       // Minimum animation experience
       const elapsed = Date.now() - startTime;
       const remainingTime = Math.max(0, 2200 - elapsed);
 
       setTimeout(() => {
+        pendingCreditId.current = generatedData.id;
         setCurrentApplication(generatedData);
         const updatedHistory = [generatedData, ...history];
         saveHistory(updatedHistory, generatedData);
@@ -502,6 +500,26 @@ export default function App() {
       window.scrollTo({ top: 0 });
     }
   };
+
+  // Le crédit n'est décompté qu'une fois le CV réellement affiché :
+  // cet effet ne s'exécute pas si l'affichage du résultat échoue
+  useEffect(() => {
+    if (currentView !== "editor" || !pendingCreditId.current || pendingCreditId.current !== currentApplication.id) return;
+    pendingCreditId.current = null;
+
+    localStorage.setItem("jobmatch_free_cv_used", "true");
+    localStorage.setItem("jobmatch_free_cv_date", new Date().toISOString());
+    setFreeTrialUsedLocal(true);
+
+    if (user) {
+      consumeUserCredit(user.uid)
+        .then(() => getUserProfile(user.uid))
+        .then((updated) => updated && setUserProfile(updated))
+        .catch((creditError) => console.error("Could not update user credits", creditError));
+    } else {
+      setUserProfile((prev) => prev ? { ...prev, creditsRemaining: 0, generationsCount: (prev.generationsCount || 0) + 1 } : null);
+    }
+  }, [currentView, currentApplication, user]);
 
   const handleUpdateCurrentApplication = (updated: ApplicationResult) => {
     setCurrentApplication(updated);

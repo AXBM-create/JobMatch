@@ -71,7 +71,7 @@ export interface ApplicationResult {
   tailoringAdvice: string[];
   resume: ResumeData;
   coverLetter: CoverLetterData;
-  language: "fr" | "en" | "es" | "de";
+  language: "fr" | "en" | "es" | "de" | "it" | "pt";
   tone: string;
 }
 
@@ -81,11 +81,15 @@ export interface CandidateFormInput {
   email: string;
   phone: string;
   location: string;
-  avatarUrl: string;
+  linkedin: string;
+  website: string;
   summary: string;
-  experienceText: string;
+  experiences: ExperienceItem[];
+  education: EducationItem[];
+  /** Listes saisies en texte, séparées par des virgules */
   skillsText: string;
-  educationText: string;
+  languagesText: string;
+  certificationsText: string;
 }
 
 export interface JobFormInput {

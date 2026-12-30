@@ -353,14 +353,14 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-bold text-[#1A3A5C]">
-                  Score de correspondance ATS élevé
+                  Score de correspondance ATS
                 </h2>
                 <span className="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">
-                  Excellent
+                  {matchScore >= 80 ? "Excellent" : matchScore >= 60 ? "Bon" : "À renforcer"}
                 </span>
               </div>
               <p className="text-xs text-[#6B7280]">
-                Votre profil et votre lettre répondent directement aux critères de l'offre pour <span className="font-semibold text-slate-800">{targetJob.title}</span> chez <span className="font-semibold text-slate-800">{targetJob.company}</span>.
+                Estimation pour <span className="font-semibold text-slate-800">{targetJob.title}</span> chez <span className="font-semibold text-slate-800">{targetJob.company}</span>. {application.matchSummary}
               </p>
             </div>
           </div>
@@ -382,18 +382,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             Compétences & Mots-clés de l'offre validés dans le CV :
           </span>
           <div className="flex flex-wrap gap-2">
-            {(application.matchedKeywords && application.matchedKeywords.length > 0
-              ? application.matchedKeywords
-              : [
-                  "Design System",
-                  "Figma",
-                  "UX Strategy",
-                  "Pilotage Produit",
-                  "Méthodes Agiles",
-                  "Leadership",
-                  "Optimisation Conversion"
-                ]
-            ).map((kw, i) => (
+            {(application.matchedKeywords || []).map((kw, i) => (
               <span
                 key={i}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"
@@ -778,7 +767,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
                           <div 
                             onClick={onOpenScoreModal}
                             className="w-5 h-5 rounded-full bg-emerald-100 border border-emerald-300 flex items-center justify-center text-emerald-700 shadow-2xs cursor-pointer hover:scale-110 transition-transform"
-                            title="L'IA a optimisé ce poste pour correspondre à 100% au besoin de l'offre."
+                            title="Voir le diagnostic de correspondance avec l'offre"
                           >
                             <Sparkles className="w-2.5 h-2.5" />
                           </div>
@@ -814,10 +803,23 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
                   </h4>
                   {resume.education.map((edu, idx) => (
                     <div key={idx} className="text-xs text-slate-700">
-                      <span className="font-semibold text-slate-900">{edu.degree}</span> • {edu.school} ({edu.year})
+                      <span className="font-semibold text-slate-900">{edu.degree}</span> • {edu.school}{edu.year ? ` (${edu.year})` : ""}
                     </div>
                   ))}
                 </div>
+              )}
+
+              {/* LANGUAGES & CERTIFICATIONS */}
+              {[
+                { title: "Languages", items: resume.languages },
+                { title: "Certifications", items: resume.certifications },
+              ].map(({ title, items }) =>
+                items && items.length > 0 ? (
+                  <div key={title} className="mt-4">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-900 mb-1">{title}</h4>
+                    <p className="text-xs text-slate-700">{items.join(" • ")}</p>
+                  </div>
+                ) : null
               )}
             </div>
 
@@ -1000,7 +1002,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
             {/* Letter Footer */}
             <div className="pt-6 text-[10px] text-slate-400 border-t border-slate-100 mt-6 flex items-center justify-between">
               <span>Lettre de motivation personnalisée • {targetJob.company}</span>
-              <span className="text-emerald-600 font-medium">Confidence Score 92%</span>
+              <span className="text-emerald-600 font-medium print:hidden">{matchScore}% ATS</span>
             </div>
           </div>
         </div>
