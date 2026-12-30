@@ -115,3 +115,11 @@ export interface UserProfile {
 }
 
 export type ViewState = "landing" | "onboarding" | "dashboard" | "loading" | "editor" | "history" | "pricing" | "guides" | "ats-guide" | "long-tail-guide" | "pillar-guide" | "satellite-guide" | "not-found";
+
+/** Saisie conservée pour pouvoir réessayer après un échec de génération */
+export interface GenerationDraft {
+  candidate: CandidateFormInput;
+  job: JobFormInput;
+  options: { language: string; tone: string };
+  upload: { name: string | null; size: string | null };
+}

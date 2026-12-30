@@ -32,12 +32,14 @@ import {
   Trash2
 } from "lucide-react";
 import { PRESET_PROFILES, PRESET_JOBS } from "../data/mockData";
-import { CandidateFormInput, JobFormInput, UserProfile } from "../types";
+import { CandidateFormInput, JobFormInput, UserProfile, GenerationDraft } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Breadcrumbs } from "./Breadcrumbs";
 
 interface DashboardCreatorProps {
-  onGenerate: (candidate: CandidateFormInput, job: JobFormInput, options: { language: string; tone: string }) => void;
+  onGenerate: (candidate: CandidateFormInput, job: JobFormInput, options: { language: string; tone: string }, upload: GenerationDraft["upload"]) => void;
+  /** Renseigné quand la dernière génération a échoué : restaure la saisie et affiche l'erreur */
+  failedDraft?: GenerationDraft | null;
   isLoading: boolean;
   onQuickViewSample: () => void;
   userProfile?: UserProfile | null;
@@ -48,6 +50,7 @@ interface DashboardCreatorProps {
 
 export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
   onGenerate,
+  failedDraft,
   isLoading,
   onQuickViewSample,
   userProfile,
@@ -63,33 +66,35 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
     : (isFreeTrialUsed ?? (typeof window !== "undefined" && localStorage.getItem("jobmatch_free_cv_used") === "true"));
   
   // Multi-step onboarding state: Step 1 (Job offer URL/Details) -> Step 2 (CV Upload & Options)
-  const [currentStep, setCurrentStep] = useState<1 | 2>(1);
+  const [currentStep, setCurrentStep] = useState<1 | 2>(failedDraft ? 2 : 1);
 
   const [selectedProfileId, setSelectedProfileId] = useState("alexandre");
   const [selectedJobId, setSelectedJobId] = useState("innovatetech");
 
-  const [language, setLanguage] = useState<string>(uiLang || "fr");
-  const [tone, setTone] = useState<string>("Professionnel & Axé Résultats");
+  const [language, setLanguage] = useState<string>(failedDraft?.options.language || uiLang || "fr");
+  const [tone, setTone] = useState<string>(failedDraft?.options.tone || "Professionnel & Axé Résultats");
 
   // Keep draft generation language in sync with UI language on switch
+  const previousUiLang = useRef(uiLang);
   useEffect(() => {
-    if (uiLang) {
+    if (uiLang && uiLang !== previousUiLang.current) {
+      previousUiLang.current = uiLang;
       setLanguage(uiLang);
     }
   }, [uiLang]);
 
   // CV Parsing / Upload state
-  const [uploadedFileName, setUploadedFileName] = useState<string | null>("CV_Alexandre_Dubois.pdf");
-  const [uploadedFileSize, setUploadedFileSize] = useState<string | null>("142 Ko");
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(failedDraft ? failedDraft.upload.name : "CV_Alexandre_Dubois.pdf");
+  const [uploadedFileSize, setUploadedFileSize] = useState<string | null>(failedDraft ? failedDraft.upload.size : "142 Ko");
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Job form state
-  const [jobUrlInput, setJobUrlInput] = useState("https://innovatetech.com/careers/lead-product-designer");
+  const [jobUrlInput, setJobUrlInput] = useState(failedDraft ? failedDraft.job.jobUrl || "" : "https://innovatetech.com/careers/lead-product-designer");
   const [isUrlValid, setIsUrlValid] = useState(true);
   const [urlError, setUrlError] = useState<string | null>(null);
 
-  const [candidate, setCandidate] = useState<CandidateFormInput>({
+  const [candidate, setCandidate] = useState<CandidateFormInput>(failedDraft?.candidate ?? {
     fullName: PRESET_PROFILES[0].name,
     title: PRESET_PROFILES[0].title,
     email: PRESET_PROFILES[0].email,
@@ -102,7 +107,7 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
     educationText: PRESET_PROFILES[0].educationText,
   });
 
-  const [job, setJob] = useState<JobFormInput>({
+  const [job, setJob] = useState<JobFormInput>(failedDraft?.job ?? {
     jobTitle: PRESET_JOBS[0].jobTitle,
     companyName: PRESET_JOBS[0].companyName,
     companyAddress: PRESET_JOBS[0].companyAddress,
@@ -235,7 +240,7 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
       }
       return;
     }
-    onGenerate(candidate, job, { language, tone });
+    onGenerate(candidate, job, { language, tone }, { name: uploadedFileName, size: uploadedFileSize });
   };
 
   return (
@@ -248,6 +253,20 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
         ]}
         className="mb-6 px-0 py-0"
       />
+
+      {failedDraft && (
+        <div
+          role="alert"
+          id="generation-error"
+          className="mb-6 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
+        >
+          <AlertCircle className="w-5 h-5 shrink-0 text-rose-600" />
+          <div>
+            <p className="font-bold">{t("generation_error_title")}</p>
+            <p className="mt-0.5">{t(freeUsedEffective || isPaidUser ? "generation_error_desc" : "generation_error_desc_trial")}</p>
+          </div>
+        </div>
+      )}
 
       {/* ========================================================================= */}
       {/* BARRE DE PROGRESSION EN HAUT (1/2 -> 2/2) */}

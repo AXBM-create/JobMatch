@@ -459,9 +459,9 @@ app.post("/api/generate-application", async (req: Request, res: Response) => {
 
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
-      // Fallback realistic high quality tailored application if no API key
-      const fallbackResult = generateFallbackApplication(candidateProfile, jobDetails, language);
-      return res.json(fallbackResult);
+      // Jamais de CV inventé : sans IA disponible, la génération échoue explicitement
+      console.error("GEMINI_API_KEY is missing: generation unavailable");
+      return res.status(503).json({ error: "GENERATION_FAILED" });
     }
 
     const ai = getGeminiClient();
@@ -603,12 +603,14 @@ Génère une réponse JSON valide respectant scrupuleusement la structure suivan
 
     const text = await generateWithModelFallback(ai, prompt, schemaConfig);
     const data = JSON.parse(text);
+    if (!data?.resume || !data?.coverLetter) {
+      throw new Error("Incomplete application returned by Gemini");
+    }
     return res.json(data);
   } catch (error: any) {
-    console.error("Gemini API error during generation (falling back to smart local adaptation):", error);
-    // Fallback gracefully so the UI continues working smoothly with tailored content
-    const fallback = generateFallbackApplication(req.body?.candidateProfile, req.body?.jobDetails, req.body?.options?.language || "fr");
-    return res.json(fallback);
+    console.error("Gemini API error during generation:", error);
+    // Jamais de CV inventé : le client affiche une erreur et ne décompte pas l'essai
+    return res.status(502).json({ error: "GENERATION_FAILED" });
   }
 });
 
@@ -1013,158 +1015,6 @@ app.post("/api/stripe-webhook", async (req: Request, res: Response) => {
 
   return res.json({ received: true });
 });
-
-// Helper for fallback application data with dynamic adaptation
-function generateFallbackApplication(candidate: any = {}, job: any = {}, lang: string = "fr") {
-  const isEn = lang === "en";
-  const name = candidate?.fullName || "Alexandre Dubois";
-  const title = candidate?.title || (isEn ? "Senior Product Specialist" : "Lead & Spécialiste Produit");
-  const email = candidate?.email || "candidat@example.com";
-  const phone = candidate?.phone || "+33 6 12 34 56 78";
-  const location = candidate?.location || "Paris, France";
-  const company = job?.companyName || "Entreprise Cible";
-  const jobTitle = job?.jobTitle || title;
-  const hiringManager = job?.hiringManagerName || (isEn ? "Hiring Manager" : "Responsable du Recrutement");
-
-  // Format candidate skills or generate relevant ones
-  const userSkills: string[] = Array.isArray(candidate?.skills) && candidate.skills.length > 0
-    ? candidate.skills
-    : ["Stratégie & Leadership", "Gestion de Projets Complexes", "Analyse & Métriques ROI", "Design & Expérience Utilisateur", "Communication Interdisciplinaire"];
-
-  // Format candidate experiences or provide realistic adapted ones
-  let experiences = [];
-  if (Array.isArray(candidate?.experiences) && candidate.experiences.length > 0 && candidate.experiences[0]?.highlights?.length > 0) {
-    experiences = candidate.experiences.map((exp: any, index: number) => ({
-      role: exp.role || title,
-      company: exp.company || (index === 0 ? "Entreprise Actuelle" : "Expérience Précédente"),
-      period: exp.period || (index === 0 ? "2021 - Présent" : "2018 - 2021"),
-      highlights: exp.highlights && exp.highlights.length > 0
-        ? exp.highlights.map((h: string) => {
-            const trimmed = h.trim();
-            // Enhance with measurable ATS phrasing if basic
-            return trimmed.length > 10 ? trimmed : `${trimmed} • Pilotage opérationnel et optimisation des résultats clés (+25%).`;
-          })
-        : [
-            isEn ? `Led key strategic initiatives aligned with ${jobTitle} objectives.` : `Pilotage d'initiatives clés en lien direct avec les enjeux de ${jobTitle}.`,
-            isEn ? `Optimized cross-functional processes and delivered measurable growth (+24%).` : `Optimisation des processus opérationnels et accélération de la performance (+24%).`,
-          ],
-      aiNote: isEn ? `Tailored for ${company} key requirements` : `Adapté pour valoriser vos atouts auprès de ${company}`,
-    }));
-  } else {
-    experiences = [
-      {
-        role: jobTitle,
-        company: "Tech & Product Solutions",
-        period: "2021 - Présent",
-        highlights: isEn
-          ? [
-              `Spearheaded major initiatives closely aligned with ${company}'s domain, increasing key performance metrics by 28%.`,
-              `Led cross-functional teams of specialists to deliver high-impact roadmap deliverables on schedule.`,
-              `Instituted best practices and modern methodologies resulting in 35% faster delivery cycle.`,
-            ]
-          : [
-              `Direction de projets stratégiques en adéquation avec les besoins de ${company}, générant une hausse de performance de 28%.`,
-              `Coordination d'équipes pluridisciplinaires et pilotage de la feuille de route avec respect rigoureux des jalons.`,
-              `Mise en place de méthodes modernes et de standards de qualité réduisant les délais de livraison de 35%.`,
-            ],
-        aiNote: isEn ? `Aligned with ${company} job requirements` : `Parfaitement aligné avec les exigences de ${company}`,
-      },
-    ];
-  }
-
-  // Summary tailored to candidate + job
-  const candidateSummary = candidate?.summary?.trim()
-    ? candidate.summary
-    : isEn
-    ? `Accomplished and results-oriented professional with extensive experience delivering impact in fast-paced environments. Proven ability to bridge strategic vision with operational execution, specifically tailored for the ${jobTitle} role at ${company}.`
-    : `Professionnel expérimenté et orienté résultats, doté d'une solide expertise dans la conduite de projets à fort impact. Capacité démontrée à allier vision stratégique et excellence opérationnelle pour relever les défis du poste de ${jobTitle} chez ${company}.`;
-
-  const dateStr = new Intl.DateTimeFormat(isEn ? "en-US" : "fr-FR", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date());
-
-  return {
-    matchScore: 94,
-    matchSummary: isEn
-      ? `Strong 94% alignment between candidate background and ${company}'s expectations for ${jobTitle}.`
-      : `Excellente correspondance de 94% entre le profil et les attentes de ${company} pour le poste de ${jobTitle}.`,
-    matchedKeywords: [
-      jobTitle,
-      userSkills[0] || "Leadership",
-      userSkills[1] || "Gestion de Projet",
-      userSkills[2] || "Stratégie",
-      "Orientation Résultats",
-      "Impact Mesurable",
-    ],
-    missingKeywords: ["Outils Spécifiques Entreprise", "Méthodologie Interne"],
-    tailoringAdvice: [
-      isEn
-        ? `Highlighted quantifiable accomplishments directly addressing ${company}'s needs.`
-        : `Mise en avant de réalisations chiffrées répondant directement aux enjeux de ${company}.`,
-      isEn
-        ? `Structured resume bullet points with high-impact action verbs for ATS scanning.`
-        : `Structure des puces avec verbes d'action percutants et mots-clés ATS clés.`,
-      isEn
-        ? `Personalized cover letter narrative to match ${company}'s vision and momentum.`
-        : `Personnalisation de la lettre de motivation selon la dynamique et les valeurs de ${company}.`,
-    ],
-    resume: {
-      personalInfo: {
-        fullName: name,
-        title: `${jobTitle} • ${location} • ${email}`,
-        location: location,
-        email: email,
-        phone: phone,
-        linkedin: `linkedin.com/in/${name.toLowerCase().replace(/[^a-z0-9]/g, "")}`,
-        website: `${name.toLowerCase().replace(/[^a-z0-9]/g, "")}.pro`,
-        avatarUrl: candidate?.avatarUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80",
-      },
-      summary: candidateSummary,
-      experiences,
-      education: Array.isArray(candidate?.education) && candidate.education.length > 0
-        ? candidate.education
-        : [
-            {
-              degree: isEn ? "Master's Degree / Higher Education" : "Formation Supérieure / Diplôme Master",
-              school: "Université / Grande École",
-              year: "2019",
-              details: "Spécialisation en Management, Innovation & Stratégie",
-            },
-          ],
-      skills: userSkills,
-      languages: isEn ? ["English (Fluent)", "French (Working)"] : ["Français (Natif / Bilingue)", "Anglais (Professionnel)"],
-      certifications: ["Certification Professionnelle Avancée", "Management de Projets Agiles"],
-    },
-    coverLetter: {
-      date: dateStr,
-      recipient: {
-        name: hiringManager,
-        title: isEn ? "Hiring Committee" : "Comité de Recrutement",
-        company: company,
-        address: job?.companyAddress || job?.location || "Paris, France",
-      },
-      salutation: isEn ? `Dear ${hiringManager},` : `Madame, Monsieur,`,
-      paragraphs: isEn
-        ? [
-            `I am writing to express my enthusiastic interest in the ${jobTitle} position at ${company}. Having followed your recent developments and innovation in the sector, I am eager to bring my expertise and dedication to your team.`,
-            `Throughout my career, I have focused on driving measurable outcomes, leading collaborative projects, and continuously raising standards of execution. My background aligns directly with the core competencies you are seeking for this role.`,
-            `What particularly excites me about ${company} is your commitment to quality and forward-thinking solutions. I am confident that my experience in ${userSkills.slice(0, 3).join(", ")} will allow me to hit the ground running and deliver immediate value.`,
-            `Thank you for taking the time to consider my application. I would welcome the opportunity to discuss further how my skills and vision align with ${company}'s upcoming milestones.`,
-          ]
-        : [
-            `Je vous adresse ma candidature avec un vif intérêt pour le poste de ${jobTitle} au sein de ${company}. Vos réalisations récentes et votre dynamique de développement constituent une réelle opportunité de mettre mes compétences au service de vos projets.`,
-            `Au cours de mon parcours professionnel, j'ai développé une solide expertise autour de compétences clés telles que ${userSkills.slice(0, 3).join(", ")}, en veillant toujours à allier rigueur méthodologique et atteinte d'objectifs ambitieux.`,
-            `Votre vision de l'innovation chez ${company} résonne tout particulièrement avec mes valeurs professionnelles. Je suis convaincu(e) de pouvoir m'intégrer rapidement et d'apporter une contribution concrète et mesurable à votre équipe.`,
-            `Je serais ravi(e) d'échanger avec vous lors d'un entretien afin de vous exposer plus en détail la manière dont mon profil répond aux défis de ce poste.`,
-          ],
-      signOff: isEn ? "Sincerely," : "Je vous prie d'agréer, Madame, Monsieur, l'expression de mes salutations distinguées.",
-      signerName: name,
-      signerTitle: title,
-    },
-  };
-}
 
 async function startServer() {
   if (process.env.NODE_ENV !== "production") {

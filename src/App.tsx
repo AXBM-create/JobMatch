@@ -24,7 +24,7 @@ import { NotFoundView } from "./components/NotFoundView";
 import { DEFAULT_ALEXANDRE_DUBOIS } from "./data/mockData";
 import { ATS_SYSTEMS_DATA, LONG_TAIL_GUIDES_DATA, AtsSystemData, LongTailGuideData } from "./data/seoProgrammaticData";
 import { SATELLITE_PAGES_DATA } from "./data/semanticClusterData";
-import { ApplicationResult, CandidateFormInput, JobFormInput, ViewState, UserProfile, SubscriptionPlan } from "./types";
+import { ApplicationResult, CandidateFormInput, JobFormInput, ViewState, UserProfile, SubscriptionPlan, GenerationDraft } from "./types";
 import { auth, onAuthStateChanged, User } from "./firebase";
 import { 
   saveApplicationToFirestore, 
@@ -47,6 +47,8 @@ export default function App() {
   const [currentApplication, setCurrentApplication] = useState<ApplicationResult>(DEFAULT_ALEXANDRE_DUBOIS);
   const [history, setHistory] = useState<ApplicationResult[]>([DEFAULT_ALEXANDRE_DUBOIS]);
   const [isLoading, setIsLoading] = useState(false);
+  // Saisie à restaurer quand la génération a échoué
+  const [failedDraft, setFailedDraft] = useState<GenerationDraft | null>(null);
 
   // Selected guide states for deep-linking and SEO
   const [selectedAtsGuide, setSelectedAtsGuide] = useState<AtsSystemData | null>(null);
@@ -372,7 +374,8 @@ export default function App() {
   const handleGenerate = async (
     candidateInput: CandidateFormInput,
     jobInput: JobFormInput,
-    options: { language: string; tone: string }
+    options: { language: string; tone: string },
+    upload: GenerationDraft["upload"]
   ) => {
     // 1. Quota Check: Strictly prevent any API call to Google AI Studio if free quota is already used
     const isPaid = userProfile?.plan === "pro" || userProfile?.plan === "executive";
@@ -384,6 +387,7 @@ export default function App() {
       return;
     }
 
+    setFailedDraft(null);
     setIsLoading(true);
     setLoadingJobTitle(jobInput.jobTitle);
     setLoadingCompany(jobInput.companyName);
@@ -438,6 +442,9 @@ export default function App() {
       }
 
       const generatedData: ApplicationResult = await response.json();
+      if (!generatedData?.resume || !generatedData?.coverLetter) {
+        throw new Error("Incomplete generation response");
+      }
 
       // Mark free trial as used in localStorage and record date
       if (typeof window !== "undefined") {
@@ -456,9 +463,14 @@ export default function App() {
 
       // Deduct credit
       if (user) {
-        await consumeUserCredit(user.uid);
-        const updated = await getUserProfile(user.uid);
-        if (updated) setUserProfile(updated);
+        try {
+          await consumeUserCredit(user.uid);
+          const updated = await getUserProfile(user.uid);
+          if (updated) setUserProfile(updated);
+        } catch (creditError) {
+          // Le CV est généré : une erreur de compteur ne doit pas le faire perdre
+          console.error("Could not update user credits", creditError);
+        }
       } else {
         setUserProfile((prev) => prev ? { ...prev, creditsRemaining: 0, generationsCount: (prev.generationsCount || 0) + 1 } : null);
       }
@@ -483,10 +495,11 @@ export default function App() {
       }, remainingTime);
     } catch (error) {
       console.error("Error generating application:", error);
-      setTimeout(() => {
-        setIsLoading(false);
-        setCurrentView("editor");
-      }, 2000);
+      // Aucun CV affiché et essai gratuit non décompté : retour au formulaire rempli
+      setFailedDraft({ candidate: candidateInput, job: jobInput, options, upload });
+      setIsLoading(false);
+      setCurrentView("dashboard");
+      window.scrollTo({ top: 0 });
     }
   };
 
@@ -573,6 +586,7 @@ export default function App() {
             {(currentView === "dashboard" || currentView === "onboarding") && (
               <DashboardCreator
                 onGenerate={handleGenerate}
+                failedDraft={failedDraft}
                 isLoading={isLoading}
                 userProfile={userProfile}
                 isFreeTrialUsed={isFreeQuotaExhausted}
