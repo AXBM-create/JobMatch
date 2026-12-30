@@ -156,7 +156,7 @@ export const AtsTestScoreView: React.FC<AtsTestScoreViewProps> = ({ onStartFullO
               onClick={onStartFullOptimization}
               className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md"
             >
-              <span>Optimiser automatiquement à +90% avec l'IA</span>
+              <span>Optimiser automatiquement avec l'IA</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>

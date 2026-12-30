@@ -136,7 +136,7 @@ export const LONG_TAIL_GUIDES_DATA: LongTailGuideData[] = [
       {
         title: "5. Comment tester et optimiser votre CV en 30 secondes",
         content: [
-          "Pour éviter de passer des heures à reformuler manuellement votre CV pour chaque annonce, l'utilisation d'une intelligence artificielle spécialisée comme JobMatch vous permet d'automatiser cette tâche tout en garantissant un score supérieur à 90%.",
+          "Pour éviter de passer des heures à reformuler manuellement votre CV pour chaque annonce, l'utilisation d'une intelligence artificielle spécialisée comme JobMatch vous permet d'automatiser cette tâche tout en améliorant votre score.",
           "L'outil analyse instantanément le texte de l'annonce cible, compare votre profil initial et réécrit vos expériences avec les formulations les plus valorisantes pour les logiciels ATS et les recruteurs humains."
         ]
       }
@@ -169,7 +169,7 @@ export const LONG_TAIL_GUIDES_DATA: LongTailGuideData[] = [
       role: "Lead Product & Recrutement JobMatch",
       avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80"
     },
-    intro: "À quoi ressemble réellement un CV optimisé par l'intelligence artificielle ? Pourquoi un même profil peut-il passer d'un taux de rejet de 90% à 3 invitations d'entretien en 48 heures simplement en ajustant la formulation de ses expériences ? Découvrez notre étude de cas comparative détaillée.",
+    intro: "À quoi ressemble réellement un CV optimisé par l'intelligence artificielle ? Comment un même profil peut-il gagner en impact simplement en ajustant la formulation de ses expériences ? Découvrez notre étude de cas comparative détaillée.",
     keyTakeaways: [
       "Un CV optimisé par IA remplace les descriptions de tâches passives par des réalisations chiffrées orientées ROI.",
       "Le résumé professionnel est immédiatement aligné sur les défis majeurs de l'entreprise cible.",

@@ -38,10 +38,10 @@ export const translations = {
     hero_desc: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement ton CV et ta lettre de motivation pour passer les filtres ATS et maximiser tes chances d'entretien.",
     hero_cta_free: "Essayer gratuitement — sans carte bancaire",
     hero_cta_sample: "Voir un exemple en direct",
-    hero_proof_count: "+14 800 candidatures générées",
+    hero_proof_count: "CV et lettre générés ensemble",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidentiel",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Score ATS garanti +90%",
+    hero_card_guarantee: "Score ATS calculé pour chaque offre",
     hero_card_standard_title: "CV Standard (Avant)",
     hero_card_standard_score: "Score ATS : 42%",
     hero_card_standard_text: '"Professionnel motivé cherchant un poste stimulant dans une entreprise dynamique..." (Non ciblé, mots-clés absents)',
@@ -59,7 +59,7 @@ export const translations = {
     step_1_title: "Colle l'offre d'emploi",
     step_1_desc: "Copie l'annonce ciblée (ou importe ton CV existant en PDF). Notre IA extrait instantanément les critères de sélection et mots-clés ATS.",
     step_2_title: "Génération sur-mesure",
-    step_2_desc: "JobMatch aligne précisément ton parcours avec les attentes du recruteur et reformule tes réalisations pour un score de match > 90%.",
+    step_2_desc: "JobMatch aligne précisément ton parcours avec les attentes du recruteur et reformule tes réalisations pour améliorer ton score de correspondance.",
     step_3_title: "Exporte & Postule",
     step_3_desc: "Télécharge ton CV et ta lettre au format PDF haute résolution parfaitement formaté, ou édite-les en direct en quelques clics.",
 
@@ -81,7 +81,7 @@ export const translations = {
     faq_badge: "Foire Aux Questions",
     faq_title: "Toutes les réponses à vos questions",
     faq_q1: "Comment JobMatch optimise-t-il mon CV pour les filtres ATS ?",
-    faq_a1: "JobMatch analyse sémantiquement l'offre d'emploi cible pour extraire les compétences recherchées, le vocabulaire métier et les critères clés des logiciels ATS. Il restructure ensuite votre profil pour obtenir un taux de correspondance supérieur à 90% tout en conservant une mise en page épurée et lisible.",
+    faq_a1: "JobMatch analyse sémantiquement l'offre d'emploi cible pour extraire les compétences recherchées, le vocabulaire métier et les critères clés des logiciels ATS. Il restructure ensuite votre profil pour améliorer son taux de correspondance avec l'offre, tout en conservant une mise en page épurée et lisible.",
     faq_q2: "Combien de temps prend la génération d'un CV et d'une lettre ?",
     faq_a2: "La génération complète prend environ 20 à 30 secondes. Notre intelligence artificielle traite simultanément l'offre et votre parcours pour vous livrer un dossier complet prêt à l'envoi.",
     faq_q3: "Est-ce gratuit pour essayer JobMatch ?",
@@ -95,7 +95,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "Prêt à booster tes entretiens d'embauche ?",
-    cta_banner_desc: "Rejoins les milliers de candidats qui ont multiplié leurs réponses positives grâce à un CV chirurgicalement ciblé.",
+    cta_banner_desc: "Donne-toi plus de chances d'obtenir une réponse avec un CV ciblé pour chaque offre.",
     cta_banner_btn: "Créer ma première candidature offerte",
 
     // Dashboard Creator
@@ -198,7 +198,7 @@ export const translations = {
     pricing_pro_period: "/ mois",
     pricing_pro_btn: "Activer l'accès illimité",
     pricing_pro_f1: "Candidatures & CVs 100% illimités",
-    pricing_pro_f2: "Optimisation ATS maximale (+90% score)",
+    pricing_pro_f2: "Optimisation ATS maximale",
     pricing_pro_f3: "Édition inline + régénération par section",
     pricing_pro_f4: "Téléchargement PDF HD sans filigrane",
     pricing_pro_f5: "Support prioritaire par email 7j/7",
@@ -274,10 +274,10 @@ export const translations = {
     hero_desc: "Our AI analyzes the target job post and automatically customizes your resume and cover letter to bypass ATS filters and maximize interview callbacks.",
     hero_cta_free: "Try for free — no credit card needed",
     hero_cta_sample: "View live sample",
-    hero_proof_count: "+14,800 applications generated",
+    hero_proof_count: "Resume and cover letter generated together",
     hero_proof_rgpd: "GDPR Compliant & 100% Confidential",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Guaranteed ATS score +90%",
+    hero_card_guarantee: "ATS score calculated for every job",
     hero_card_standard_title: "Standard Resume (Before)",
     hero_card_standard_score: "ATS Score: 42%",
     hero_card_standard_text: '"Motivated professional seeking an exciting role in a fast-paced environment..." (Generic, keywords missing)',
@@ -295,7 +295,7 @@ export const translations = {
     step_1_title: "Paste the job post",
     step_1_desc: "Copy the job description (or upload your existing PDF resume). Our AI instantly extracts selection criteria and key ATS keywords.",
     step_2_title: "Tailored AI generation",
-    step_2_desc: "JobMatch accurately aligns your background with employer expectations, rephrasing your achievements for a > 90% match score.",
+    step_2_desc: "JobMatch accurately aligns your background with employer expectations, rephrasing your achievements to improve your match score.",
     step_3_title: "Export & Apply",
     step_3_desc: "Download your professionally formatted high-res PDF resume and cover letter, or edit inline in just a few clicks.",
 
@@ -317,7 +317,7 @@ export const translations = {
     faq_badge: "Frequently Asked Questions",
     faq_title: "All the answers to your questions",
     faq_q1: "How does JobMatch optimize my resume for ATS filters?",
-    faq_a1: "JobMatch semantically scans the job posting to extract in-demand skills, industry phrasing, and key filters. It restructures your profile to score over 90% while keeping a clean, human-friendly layout.",
+    faq_a1: "JobMatch semantically scans the job posting to extract in-demand skills, industry phrasing, and key filters. It restructures your profile to better match the job while keeping a clean, human-friendly layout.",
     faq_q2: "How long does generation take?",
     faq_a2: "Complete generation takes roughly 20 to 30 seconds. Our AI processes both the job post and your experience simultaneously to deliver ready-to-send documents.",
     faq_q3: "Is it free to try JobMatch?",
@@ -331,7 +331,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "Ready to boost your interview invitations?",
-    cta_banner_desc: "Join thousands of job seekers who unlocked higher callback rates with surgically targeted resumes.",
+    cta_banner_desc: "Give yourself a better chance of a callback with a resume targeted to each job.",
     cta_banner_btn: "Create my free application now",
 
     // Dashboard Creator
@@ -434,7 +434,7 @@ export const translations = {
     pricing_pro_period: "/ month",
     pricing_pro_btn: "Activate Unlimited Access",
     pricing_pro_f1: "100% Unlimited Resumes & Applications",
-    pricing_pro_f2: "Maximum ATS Optimization (+90% score)",
+    pricing_pro_f2: "Maximum ATS Optimization",
     pricing_pro_f3: "Inline editing + per-section AI rewrite",
     pricing_pro_f4: "HD PDF download without watermark",
     pricing_pro_f5: "Priority email support 7 days a week",
@@ -510,10 +510,10 @@ export const translations = {
     hero_desc: "Nuestra inteligencia artificial analiza la oferta objetivo y adapta automáticamente tu currículum y carta de presentación para superar los filtros ATS y multiplicar tus entrevistas.",
     hero_cta_free: "Probar gratis — sin tarjeta bancaria",
     hero_cta_sample: "Ver ejemplo en vivo",
-    hero_proof_count: "+14.800 candidaturas generadas",
+    hero_proof_count: "CV y carta generados a la vez",
     hero_proof_rgpd: "Conforme RGPD y 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Puntuación ATS garantizada +90%",
+    hero_card_guarantee: "Puntuación ATS calculada para cada oferta",
     hero_card_standard_title: "CV Estándar (Antes)",
     hero_card_standard_score: "Puntuación ATS: 42%",
     hero_card_standard_text: '"Profesional motivado buscando un reto estimulante en empresa dinámica..." (Genérico, sin palabras clave)',
@@ -531,7 +531,7 @@ export const translations = {
     step_1_title: "Pega la oferta de empleo",
     step_1_desc: "Copia la descripción del empleo (o importa tu CV actual en PDF). La IA extrae al instante las palabras clave y criterios de filtro.",
     step_2_title: "Generación a medida",
-    step_2_desc: "JobMatch alinea tu experiencia con las exigencias del reclutador para lograr un resultado de correspondencia superior al 90%.",
+    step_2_desc: "JobMatch alinea tu experiencia con las exigencias del reclutador para mejorar tu puntuación de correspondencia.",
     step_3_title: "Exporta y Postúlate",
     step_3_desc: "Descarga tu CV y carta en formato PDF de alta resolución con formato impecable, o edítalos directamente en línea.",
 
@@ -553,7 +553,7 @@ export const translations = {
     faq_badge: "Preguntas Frecuentes",
     faq_title: "Todas las respuestas a tus dudas",
     faq_q1: "¿Cómo optimiza JobMatch mi CV para los filtros ATS?",
-    faq_a1: "JobMatch analiza semánticamente la oferta laboral para extraer competencias y criterios clave de los ATS. Luego reestructura tu perfil para superar el 90% de coincidencia manteniendo un diseño limpio y profesional.",
+    faq_a1: "JobMatch analiza semánticamente la oferta laboral para extraer competencias y criterios clave de los ATS. Luego reestructura tu perfil para mejorar su coincidencia con la oferta, manteniendo un diseño limpio y profesional.",
     faq_q2: "¿Cuánto tiempo tarda la generación?",
     faq_a2: "La generación completa tarda entre 20 y 30 segundos. Nuestra IA procesa simultáneamente la oferta y tu trayectoria.",
     faq_q3: "¿Es gratis probar JobMatch?",
@@ -567,7 +567,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "¿Listo para multiplicar tus entrevistas de trabajo?",
-    cta_banner_desc: "Únete a miles de profesionales que consiguieron más respuestas positivas gracias a candidaturas personalizadas con IA.",
+    cta_banner_desc: "Aumenta tus opciones de recibir respuesta con una candidatura personalizada para cada oferta.",
     cta_banner_btn: "Crear mi primera candidatura gratis",
 
     // Dashboard Creator
@@ -670,7 +670,7 @@ export const translations = {
     pricing_pro_period: "/ mes",
     pricing_pro_btn: "Activar acceso ilimitado",
     pricing_pro_f1: "Candidaturas y CVs 100% ilimitados",
-    pricing_pro_f2: "Máxima optimización ATS (+90% score)",
+    pricing_pro_f2: "Máxima optimización ATS",
     pricing_pro_f3: "Edición en vivo y reescritura por secciones",
     pricing_pro_f4: "Descarga en PDF HD sin marcas de agua",
     pricing_pro_f5: "Soporte prioritario por email 7 días a la semana",
@@ -746,10 +746,10 @@ export const translations = {
     hero_desc: "Künstliche Intelligenz analysiert die Stellenausschreibung und passt deinen Lebenslauf und dein Anschreiben automatisch an, um ATS-Filter zu bestehen und deine Interviewchancen zu maximieren.",
     hero_cta_free: "Kostenlos testen — keine Kreditkarte nötig",
     hero_cta_sample: "Live-Beispiel ansehen",
-    hero_proof_count: "+14.800 erstellte Bewerbungen",
+    hero_proof_count: "Lebenslauf und Anschreiben in einem Schritt",
     hero_proof_rgpd: "DSGVO-konform & 100% vertraulich",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Garantierter ATS-Score +90%",
+    hero_card_guarantee: "ATS-Score für jede Stelle berechnet",
     hero_card_standard_title: "Standard-Lebenslauf (Vorher)",
     hero_card_standard_score: "ATS-Score: 42%",
     hero_card_standard_text: '"Motivierter Mitarbeiter sucht spannende Herausforderung in dynamischem Team..." (Zu allgemein, keine Keywords)',
@@ -767,7 +767,7 @@ export const translations = {
     step_1_title: "Stellenanzeige einfügen",
     step_1_desc: "Kopiere den Text der Ausschreibung (oder lade deinen bisherigen PDF-Lebenslauf hoch). Unsere KI erkennt die ATS-Kriterien sofort.",
     step_2_title: "Maßgeschneiderte KI-Generierung",
-    step_2_desc: "JobMatch gleicht deine Qualifikationen mit den Anforderungen ab und formuliert deine Erfolge passgenau um (> 90% Match-Score).",
+    step_2_desc: "JobMatch gleicht deine Qualifikationen mit den Anforderungen ab und formuliert deine Erfolge passgenau um, um deinen Match-Score zu verbessern.",
     step_3_title: "Exportieren & Bewerben",
     step_3_desc: "Lade deine Unterlagen als hochauflösendes, perfekt formatiertes PDF herunter oder bearbeite sie direkt online.",
 
@@ -789,7 +789,7 @@ export const translations = {
     faq_badge: "Häufig gestellte Fragen",
     faq_title: "Alle Antworten auf deine Fragen",
     faq_q1: "Wie optimiert JobMatch meinen Lebenslauf für ATS-Filter?",
-    faq_a1: "JobMatch analysiert semantisch die Stellenausschreibung, extrahiert geforderte Fähigkeiten und relevante Fachbegriffe und passt deinen Lebenslauf so an, dass er einen Match-Score von über 90% erreicht.",
+    faq_a1: "JobMatch analysiert semantisch die Stellenausschreibung, extrahiert geforderte Fähigkeiten und relevante Fachbegriffe und passt deinen Lebenslauf so an, dass er besser zur Stelle passt.",
     faq_q2: "Wie lange dauert die Generierung?",
     faq_a2: "Die vollständige Generierung dauert etwa 20 bis 30 Sekunden. Unsere KI verarbeitet Angebot und Profil parallel.",
     faq_q3: "Kann ich JobMatch kostenlos testen?",
@@ -803,7 +803,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "Bereit für mehr Vorstellungsgespräche?",
-    cta_banner_desc: "Schließe dich tausenden Bewerbern an, die mit zielgerichteten Bewerbungsunterlagen ihre Erfolgschancen vervielfacht haben.",
+    cta_banner_desc: "Verbessere deine Chancen auf eine Antwort mit Unterlagen, die auf jede Stelle zugeschnitten sind.",
     cta_banner_btn: "Jetzt kostenlose Bewerbung erstellen",
 
     // Dashboard Creator
@@ -906,7 +906,7 @@ export const translations = {
     pricing_pro_period: "/ Monat",
     pricing_pro_btn: "Unbegrenzten Zugang aktivieren",
     pricing_pro_f1: "100% unbegrenzte Lebensläufe & Anschreiben",
-    pricing_pro_f2: "Maximale ATS-Optimierung (+90% Score)",
+    pricing_pro_f2: "Maximale ATS-Optimierung",
     pricing_pro_f3: "Live-Editor & abschnittsweise KI-Neufassung",
     pricing_pro_f4: "HD-PDF-Download ohne Wasserzeichen",
     pricing_pro_f5: "Prioritäts-Support per E-Mail an 7 Tagen/Woche",
@@ -982,10 +982,10 @@ export const translations = {
     hero_desc: "La nostra intelligenza artificiale analizza l'annuncio di lavoro e adatta automaticamente il tuo CV e la lettera di presentazione per superare i filtri ATS e massimizzare i colloqui.",
     hero_cta_free: "Prova gratis — nessuna carta richiesta",
     hero_cta_sample: "Vedi esempio in tempo reale",
-    hero_proof_count: "+14.800 candidature generate",
+    hero_proof_count: "CV e lettera generati insieme",
     hero_proof_rgpd: "Conforme GDPR & 100% Riservato",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Punteggio ATS garantito +90%",
+    hero_card_guarantee: "Punteggio ATS calcolato per ogni offerta",
     hero_card_standard_title: "CV Standard (Prima)",
     hero_card_standard_score: "Punteggio ATS: 42%",
     hero_card_standard_text: '"Professionista motivato alla ricerca di un contesto stimolante..." (Generico, parole chiave mancanti)',
@@ -1003,7 +1003,7 @@ export const translations = {
     step_1_title: "Incolla l'annuncio",
     step_1_desc: "Copia l'offerta di lavoro (o carica il tuo CV attuale in PDF). L'IA estrae all'istante requisiti e parole chiave ATS.",
     step_2_title: "Generazione su misura",
-    step_2_desc: "JobMatch allinea la tua esperienza alle richieste del datore di lavoro con una corrispondenza superiore al 90%.",
+    step_2_desc: "JobMatch allinea la tua esperienza alle richieste del datore di lavoro per migliorare il tuo punteggio di corrispondenza.",
     step_3_title: "Esporta & Candidati",
     step_3_desc: "Scarica CV e lettera in formato PDF ad alta risoluzione o modificali in tempo reale con facilità.",
 
@@ -1025,7 +1025,7 @@ export const translations = {
     faq_badge: "Domande Frequenti",
     faq_title: "Tutte le risposte ai tuoi dubbi",
     faq_q1: "Come ottimizza JobMatch il mio CV per i filtri ATS?",
-    faq_a1: "JobMatch analizza il testo dell'annuncio per individuare competenze e parole chiave ricercate dai software ATS, adattando il tuo profilo per superare il 90% di corrispondenza.",
+    faq_a1: "JobMatch analizza il testo dell'annuncio per individuare competenze e parole chiave ricercate dai software ATS, adattando il tuo profilo per migliorarne la corrispondenza con l'offerta.",
     faq_q2: "Quanto dura la generazione?",
     faq_a2: "La generazione richiede tra i 20 e i 30 secondi. L'IA elabora simultaneamente offerta e percorso lavorativo.",
     faq_q3: "È gratis provare JobMatch?",
@@ -1039,7 +1039,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "Pronto a moltiplicare i tuoi colloqui di lavoro?",
-    cta_banner_desc: "Unisciti a migliaia di candidati che hanno ottenuto più risposte positive grazie a CV mirati.",
+    cta_banner_desc: "Aumenta le tue possibilità di ricevere risposta con un CV mirato per ogni offerta.",
     cta_banner_btn: "Crea la tua prima candidatura gratuita",
 
     // Dashboard Creator
@@ -1142,7 +1142,7 @@ export const translations = {
     pricing_pro_period: "/ mese",
     pricing_pro_btn: "Attiva accesso illimitato",
     pricing_pro_f1: "Candidature e CV 100% illimitati",
-    pricing_pro_f2: "Massima ottimizzazione ATS (+90% score)",
+    pricing_pro_f2: "Massima ottimizzazione ATS",
     pricing_pro_f3: "Editor live e riscrittura per sezioni",
     pricing_pro_f4: "Download PDF HD senza filigrana",
     pricing_pro_f5: "Assistenza prioritaria via e-mail 7 giorni su 7",
@@ -1218,10 +1218,10 @@ export const translations = {
     hero_desc: "A nossa inteligência artificial analisa a oferta de emprego alvo e adapta automaticamente o teu currículo e carta de apresentação para superar os filtros ATS e multiplicar as tuas entrevistas.",
     hero_cta_free: "Experimentar grátis — sem cartão de crédito",
     hero_cta_sample: "Ver exemplo ao vivo",
-    hero_proof_count: "+14.800 candidaturas geradas",
+    hero_proof_count: "CV e carta gerados em conjunto",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
-    hero_card_guarantee: "Pontuação ATS garantida +90%",
+    hero_card_guarantee: "Pontuação ATS calculada para cada vaga",
     hero_card_standard_title: "Currículo Padrão (Antes)",
     hero_card_standard_score: "Pontuação ATS: 42%",
     hero_card_standard_text: '"Profissional motivado à procura de novos desafios em empresa dinâmica..." (Genérico, sem palavras-chave)',
@@ -1239,7 +1239,7 @@ export const translations = {
     step_1_title: "Cola a oferta de emprego",
     step_1_desc: "Copia o texto da vaga (ou envia o teu currículo atual em PDF). A IA extrai instantaneamente critérios e palavras-chave ATS.",
     step_2_title: "Geração sob medida",
-    step_2_desc: "O JobMatch alinha a tua experiência com os requisitos da empresa para alcançar uma pontuação superior a 90%.",
+    step_2_desc: "O JobMatch alinha a tua experiência com os requisitos da empresa para melhorar a tua pontuação de correspondência.",
     step_3_title: "Exporta & Candidata-te",
     step_3_desc: "Transfere o teu currículo e carta em formato PDF de alta resolução ou edita-os diretamente online em segundos.",
 
@@ -1261,7 +1261,7 @@ export const translations = {
     faq_badge: "Perguntas Frequentes",
     faq_title: "Todas as respostas para as tuas dúvidas",
     faq_q1: "Como é que o JobMatch otimiza o meu currículo para filtros ATS?",
-    faq_a1: "O JobMatch faz uma análise semântica da oferta para extrair competências e termos técnicos cruciais, reestruturando o teu perfil para atingir mais de 90% de correspondência com um visual profissional.",
+    faq_a1: "O JobMatch faz uma análise semântica da oferta para extrair competências e termos técnicos cruciais, reestruturando o teu perfil para melhorar a correspondência com a vaga, com um visual profissional.",
     faq_q2: "Quanto tempo demora a geração?",
     faq_a2: "A geração completa demora entre 20 e 30 segundos. A IA processa simultaneamente a vaga e o teu percurso.",
     faq_q3: "É grátis testar o JobMatch?",
@@ -1275,7 +1275,7 @@ export const translations = {
 
     // CTA Banner
     cta_banner_title: "Pronto para conseguires mais entrevistas de emprego?",
-    cta_banner_desc: "Junta-te a milhares de candidatos que aumentaram as suas respostas positivas com candidaturas personalizadas por IA.",
+    cta_banner_desc: "Aumenta as tuas hipóteses de resposta com uma candidatura personalizada para cada vaga.",
     cta_banner_btn: "Criar a minha primeira candidatura grátis",
 
     // Dashboard Creator
@@ -1378,7 +1378,7 @@ export const translations = {
     pricing_pro_period: "/ mês",
     pricing_pro_btn: "Ativar acesso ilimitado",
     pricing_pro_f1: "Candidaturas e CVs 100% ilimitados",
-    pricing_pro_f2: "Otimização ATS máxima (+90% pontuação)",
+    pricing_pro_f2: "Otimização ATS máxima",
     pricing_pro_f3: "Editor ao vivo e reescrita de secções",
     pricing_pro_f4: "Download de PDF em HD sem marca de água",
     pricing_pro_f5: "Suporte prioritário por email 7 dias por semana",

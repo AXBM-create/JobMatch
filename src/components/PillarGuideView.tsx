@@ -314,7 +314,7 @@ export const PillarGuideView: React.FC<PillarGuideViewProps> = ({
                   Votre CV actuel passe-t-il les filtres ATS ?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300 max-w-xl">
-                  Ne laissez pas un robot rejeter vos candidatures. Importez votre offre d'emploi et votre CV dans JobMatch pour générer une version conforme à +90% en 30 secondes.
+                  Ne laissez pas un robot rejeter vos candidatures. Importez votre offre d'emploi et votre CV dans JobMatch pour générer une version adaptée à l'offre en 30 secondes.
                 </p>
               </div>
               <button
@@ -512,7 +512,7 @@ export const PillarGuideView: React.FC<PillarGuideViewProps> = ({
               Passez les filtres ATS dès votre prochaine candidature
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Rejoignez plus de 14 800 candidats qui ont débloqué 3x plus d'entretiens grâce à la personnalisation assistée par IA de JobMatch. Essai gratuit, sans carte bancaire requise.
+              Adaptez votre CV à chaque offre grâce à la personnalisation assistée par IA de JobMatch. Essai gratuit, sans carte bancaire requise.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

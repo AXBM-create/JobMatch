@@ -263,7 +263,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="mt-6 pt-4 border-t border-white/10 text-xs text-white/60 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Score ATS &gt; 90% garanti</span>
+                <span>Score ATS calculé pour chaque offre</span>
               </div>
             </div>
 

@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<NextLikeMetad
   }
 
   const title = `Comment passer le filtre ATS ${guide.name} ? (Guide & Formatage 2026) — JobMatch`;
-  const description = `Découvrez comment formater votre CV pour dépasser 90% de score sur l'ATS ${guide.name}. Évitez les causes de rejet automatique chez ${guide.typicalCompanies.slice(0, 3).join(', ')}.`;
+  const description = `Découvrez comment formater votre CV pour améliorer votre score sur l'ATS ${guide.name}. Évitez les causes de rejet automatique chez ${guide.typicalCompanies.slice(0, 3).join(', ')}.`;
   const canonicalUrl = `${SITE_URL}/ats/${guide.slug}`;
 
   return {

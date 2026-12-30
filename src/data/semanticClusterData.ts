@@ -75,7 +75,7 @@ export const PILLAR_PAGE_DATA = {
     "Plus de 75% des CV sont éliminés par les robots ATS sans jamais atteindre les yeux d'un recruteur humain.",
     "Un ATS réalise un parsing textuel strict : les designs à deux colonnes, tableaux et jauges graphiques provoquent des rejets immédiats.",
     "L'adéquation sémantique nécessite de reprendre les mots-clés exacts de l'offre d'emploi (hard skills, acronymes et intitulés précis).",
-    "L'intelligence artificielle contextuelle permet d'adapter chaque CV en 30 secondes pour atteindre un score de compatibilité supérieur à 90%.",
+    "L'intelligence artificielle contextuelle permet d'adapter chaque CV en 30 secondes pour améliorer son score de compatibilité.",
     "Adoptez systématiquement une mise en page chronologique inversée à colonne unique au format PDF texte natif.",
   ],
   sections: [
@@ -179,7 +179,7 @@ export const PILLAR_PAGE_DATA = {
         "Contrairement aux simples vérificateurs de mots-clés qui se contentent de surligner des termes manquants, une IA dédiée analyse en profondeur la structure syntaxique de l'offre d'emploi cible :",
         "• Analyse sémantique de l'offre : Extraction automatique des compétences prioritaires, des technologies indispensables, de la tonalité managériale et des valeurs de l'entreprise.",
         "• Reformulation sur-mesure de votre parcours : L'IA ne crée pas de faux diplômes ni d'expériences imaginaires ; elle réécrit vos expériences réelles en valorisant précisément les réalisations qui répondent aux attentes exactes de l'annonce.",
-        "• Calibration du score ATS en temps réel : Votre CV et votre lettre de motivation sont évalués par rapport aux critères réels des robots du marché pour garantir un taux d'affinité supérieur à 90%.",
+        "• Calibration du score ATS en temps réel : Votre CV et votre lettre de motivation sont évalués par rapport aux critères réels des robots du marché pour améliorer leur correspondance avec l'offre.",
         "Le résultat : vous gagnez des heures précieuses tout en multipliant par 3 vos chances de décrocher des entretiens."
       ],
       callout: {
@@ -208,7 +208,7 @@ export const PILLAR_PAGE_DATA = {
     },
     {
       q: "Faut-il modifier son CV pour chaque offre d'emploi ?",
-      a: "Oui, absolument. C'est le secret numéro 1 des candidats qui décrochent plusieurs entretiens par semaine. Les ATS comparent mot à mot votre CV à l'annonce. Personnaliser votre résumé professionnel et réordonner vos compétences en fonction de chaque poste ciblé fait basculer votre score de 50% à plus de 90%."
+      a: "Oui, absolument. C'est le secret numéro 1 des candidats qui décrochent plusieurs entretiens par semaine. Les ATS comparent mot à mot votre CV à l'annonce. Personnaliser votre résumé professionnel et réordonner vos compétences en fonction de chaque poste ciblé peut nettement améliorer votre score."
     },
     {
       q: "Mettre des mots-clés en blanc invisible fonctionne-t-il encore ?",
@@ -232,7 +232,7 @@ export const SATELLITE_PAGES_DATA: Record<string, SatellitePageData> = {
     topStats: [
       { label: "CV tech filtrés par ATS", value: "82%" },
       { label: "Mots-clés stack requis", value: "8 à 15" },
-      { label: "Score moyen JobMatch", value: "94%" }
+      { label: "Adaptation JobMatch", value: "À chaque offre" }
     ],
     introParagraphs: [
       "Le recrutement des développeurs et ingénieurs logiciels en 2026 est marqué par un paradoxe : bien que les profils qualifiés soient activement recherchés, le volume massif de candidatures pousse les scale-ups, ETI et grandes entreprises tech à durcir considérablement leurs filtres ATS.",

@@ -97,7 +97,7 @@ export const PaywallModal: React.FC<PaywallModalProps> = ({
                 <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mt-0.5 shrink-0">
                   <Check className="w-2.5 h-2.5 stroke-[3]" />
                 </div>
-                <span><strong>Optimisation ATS maximale</strong> (+90% de score de matching recruteur)</span>
+                <span><strong>Optimisation ATS maximale</strong></span>
               </li>
               <li className="flex items-start gap-2.5">
                 <div className="w-4 h-4 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mt-0.5 shrink-0">

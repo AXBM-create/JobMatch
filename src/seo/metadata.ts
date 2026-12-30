@@ -52,7 +52,7 @@ export interface NextLikeMetadata {
 export const METADATA_DICTIONARY: Record<string, PageMetadataConfig> = {
   landing: {
     title: "JobMatch — Générateur de CV & Lettre de Motivation par IA | jobmatch.company",
-    description: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement votre CV et lettre de motivation pour passer les filtres ATS et décrocher 3x plus d'entretiens.",
+    description: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement votre CV et lettre de motivation pour passer les filtres ATS et décrocher plus d'entretiens.",
     keywords: [
       "optimisation CV ATS",
       "générateur CV IA",
@@ -83,7 +83,7 @@ export const METADATA_DICTIONARY: Record<string, PageMetadataConfig> = {
   },
   onboarding: {
     title: "Générateur de CV & Lettre ATS en 30s — JobMatch (jobmatch.company)",
-    description: "Collez le lien de votre offre LinkedIn, Indeed ou Welcome to the Jungle et uploadez votre CV actuel pour obtenir instantanément un profil optimisé à +90% ATS.",
+    description: "Collez le lien de votre offre LinkedIn, Indeed ou Welcome to the Jungle et uploadez votre CV actuel pour obtenir instantanément un profil optimisé pour les ATS.",
     keywords: [
       "créer CV offre emploi",
       "adapter CV LinkedIn",

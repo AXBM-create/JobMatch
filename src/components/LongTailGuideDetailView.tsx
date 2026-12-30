@@ -284,9 +284,9 @@ export const LongTailGuideDetailView: React.FC<LongTailGuideDetailViewProps> = (
         <div className="mt-12 p-8 bg-slate-900 text-white rounded-2xl text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950 border border-emerald-700/60 text-emerald-400 text-xs font-semibold">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Score ATS Garanti +90%</span>
+            <span>Score ATS calculé pour chaque offre</span>
           </div>
-          <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">Prêt à décrocher 3x plus d'entretiens ?</h3>
+          <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight">Prêt à décrocher plus d'entretiens ?</h3>
           <p className="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
             Ne laissez plus les logiciels de recrutement bloquer votre carrière. Générez votre CV et votre lettre de motivation sur-mesure pour votre prochaine offre dès maintenant.
           </p>

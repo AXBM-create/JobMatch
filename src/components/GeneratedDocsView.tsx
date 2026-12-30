@@ -329,7 +329,7 @@ export const GeneratedDocsView: React.FC<GeneratedDocsViewProps> = ({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-slate-200 mt-0.5">
-                Passez à <strong>JobMatch Pro</strong> pour générer des CV illimités, débloquer les formats HD et postuler 5x plus vite.
+                Passez à <strong>JobMatch Pro</strong> pour générer des CV illimités, débloquer les formats HD et postuler plus vite.
               </p>
             </div>
           </div>
