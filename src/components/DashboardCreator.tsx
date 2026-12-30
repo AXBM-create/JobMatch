@@ -32,6 +32,7 @@ import {
   Trash2
 } from "lucide-react";
 import { CandidateFormInput, JobFormInput, UserProfile, GenerationDraft, ExperienceItem, EducationItem } from "../types";
+import { parseCvFile } from "../utils/cvUpload";
 import { useLanguage } from "../i18n/LanguageContext";
 import { Breadcrumbs } from "./Breadcrumbs";
 
@@ -61,28 +62,6 @@ const EMPTY_JOB: JobFormInput = {
 };
 
 const MIN_JOB_DESCRIPTION = 80;
-// Limite de Vercel : 4,5 Mo par requête, et l'encodage base64 ajoute un tiers
-const MAX_CV_BYTES = 3 * 1024 * 1024;
-
-const CV_MIME_TYPES: Record<string, string> = {
-  pdf: "application/pdf",
-  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-};
-
-const PARSE_ERRORS: Record<string, string> = {
-  UNSUPPORTED_FILE: "Format non pris en charge. Envoie un CV en PDF ou en Word (.docx).",
-  UNREADABLE_CV: "Nous n'avons pas trouvé de parcours dans ce fichier. Essaie un autre fichier ou remplis les champs ci-dessous.",
-  TOO_LARGE: "Le fichier dépasse la limite de 3 Mo.",
-};
-
-const readAsBase64 = (file: File) =>
-  new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-
 const inputClass =
   "w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium text-[#1F2937] placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#1A3A5C]";
 const labelClass = "block text-[11px] font-semibold text-slate-500 mb-1";
@@ -186,42 +165,15 @@ export const DashboardCreator: React.FC<DashboardCreatorProps> = ({
     setUploadedFileSize(null);
     setIsParsing(false);
 
-    const mimeType = CV_MIME_TYPES[file.name.split(".").pop()?.toLowerCase() || ""];
-    if (!mimeType) return setParseError(PARSE_ERRORS.UNSUPPORTED_FILE);
-    if (file.size > MAX_CV_BYTES) return setParseError(PARSE_ERRORS.TOO_LARGE);
-
     setIsParsing(true);
     try {
-      const response = await fetch("/api/parse-cv", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fileBase64: await readAsBase64(file), mimeType }),
-      });
-      const data = await response.json().catch(() => null);
+      const parsed = await parseCvFile(file);
       if (requestId !== parseRequestRef.current) return; // un autre fichier a été choisi entre-temps
-      if (!response.ok || !data) throw new Error(data?.error || "PARSING_FAILED");
-
-      setCandidate({
-        fullName: data.fullName || "",
-        title: data.title || "",
-        email: data.email || "",
-        phone: data.phone || "",
-        location: data.location || "",
-        linkedin: data.linkedin || "",
-        website: data.website || "",
-        summary: data.summary || "",
-        experiences: data.experiences || [],
-        education: data.education || [],
-        skillsText: (data.skills || []).join(", "),
-        languagesText: (data.languages || []).join(", "),
-        certificationsText: (data.certifications || []).join(", "),
-      });
+      setCandidate(parsed);
       setUploadedFileName(file.name);
       setUploadedFileSize(`${Math.max(1, Math.round(file.size / 1024))} Ko`);
     } catch (error: any) {
-      if (requestId !== parseRequestRef.current) return;
-      console.error("CV parsing failed", error);
-      setParseError(PARSE_ERRORS[error?.message] || "La lecture du CV a échoué. Réessaie ou remplis les champs ci-dessous.");
+      if (requestId === parseRequestRef.current) setParseError(error.message);
     } finally {
       if (requestId === parseRequestRef.current) setIsParsing(false);
     }

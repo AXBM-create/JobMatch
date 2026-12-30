@@ -30,7 +30,7 @@ import {
   Globe
 } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
-import { HeroCvScene } from "./HeroCvScene";
+import { HeroSwipeScene } from "./HeroSwipeScene";
 
 interface LandingViewProps {
   onStart: () => void;
@@ -133,7 +133,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
             </div>
           </div>
 
-          <HeroCvScene />
+          <HeroSwipeScene />
         </div>
 
         {/* ========================================================================= */}
@@ -241,7 +241,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="mt-6 pt-4 border-t border-white/10 text-xs text-white/60 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>LinkedIn, Indeed, Welcome to the Jungle, InfoJobs...</span>
+                <span>{t("step_1_note")}</span>
               </div>
             </div>
 
@@ -263,7 +263,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="mt-6 pt-4 border-t border-white/10 text-xs text-white/60 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Score ATS calculé pour chaque offre</span>
+                <span>{t("step_2_note")}</span>
               </div>
             </div>
 
@@ -285,7 +285,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
               </div>
               <div className="mt-6 pt-4 border-t border-white/10 text-xs text-white/60 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                <span>PDF Haute Résolution + Édition en direct</span>
+                <span>{t("step_3_note")}</span>
               </div>
             </div>
           </div>

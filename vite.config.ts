@@ -6,6 +6,12 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      // Offres fictives (signalées à l'écran) dans les aperçus Vercel, jamais en production
+      'import.meta.env.VITE_DEMO_OFFERS': JSON.stringify(
+        process.env.VITE_DEMO_OFFERS || (process.env.VERCEL_ENV === 'preview' ? '1' : ''),
+      ),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -51,8 +51,8 @@ export interface NextLikeMetadata {
 
 export const METADATA_DICTIONARY: Record<string, PageMetadataConfig> = {
   landing: {
-    title: "JobMatch — Générateur de CV & Lettre de Motivation par IA | jobmatch.company",
-    description: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement votre CV et lettre de motivation pour passer les filtres ATS et décrocher plus d'entretiens.",
+    title: "JobMatch : swipe les offres d'emploi qui te correspondent",
+    description: "Importe ton CV, choisis tes critères et swipe les offres d'emploi qui te correspondent en France et au Canada. Ton CV et ta lettre sont adaptés à chaque offre.",
     keywords: [
       "optimisation CV ATS",
       "générateur CV IA",
@@ -79,6 +79,14 @@ export const METADATA_DICTIONARY: Record<string, PageMetadataConfig> = {
     ],
     canonicalUrl: `${SITE_URL}/pricing`,
     ogImage: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1200&auto=format&fit=crop&q=80",
+    robots: "index, follow",
+  },
+  swipe: {
+    title: "Tes offres d'emploi à swiper | JobMatch",
+    description: "Des offres d'emploi triées selon ton métier, tes compétences et tes critères. Swipe à droite pour préparer ta candidature.",
+    keywords: ["offres d'emploi", "swipe emploi", "recherche emploi", "JobMatch"],
+    canonicalUrl: `${SITE_URL}/swipe`,
+    ogImage: "https://images.unsplash.com/photo-1586281380349-632531db7ed4?w=1200&auto=format&fit=crop&q=80",
     robots: "index, follow",
   },
   onboarding: {

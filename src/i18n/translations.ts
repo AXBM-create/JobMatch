@@ -18,8 +18,12 @@ export const SUPPORTED_LANGUAGES: LanguageOption[] = [
 export const translations = {
   fr: {
     // Nav
+    step_3_note: "CV et lettre modifiables",
+    step_2_note: "Affinité expliquée, critère par critère",
+    step_1_note: "PDF ou Word",
+    nav_swipe: "Offres",
     nav_home: "Accueil",
-    nav_dashboard: "Générateur & Offres",
+    nav_dashboard: "CV & lettre",
     nav_how_it_works: "Comment ça marche",
     nav_pricing: "Tarifs",
     nav_faq: "FAQ",
@@ -32,16 +36,16 @@ export const translations = {
     nav_try_free: "Essayer gratuitement",
 
     // Hero Section
-    hero_badge_confidence: "Algorithme calibré pour les filtres ATS & Recruteurs",
-    hero_h1_main: "Générateur de CV & Lettre de Motivation par IA :",
-    hero_h1_highlight: "Optimisés ATS pour chaque offre en 30s",
-    hero_desc: "L'intelligence artificielle analyse l'offre d'emploi cible et adapte automatiquement ton CV et ta lettre de motivation pour passer les filtres ATS et maximiser tes chances d'entretien.",
-    hero_cta_free: "Essayer gratuitement — sans carte bancaire",
+    hero_badge_confidence: "Offres en France et au Canada",
+    hero_h1_main: "Swipe les offres qui te ressemblent",
+    hero_h1_highlight: "Ton CV et ta lettre se préparent tout seuls",
+    hero_desc: "Dis-nous ce que tu cherches et ce que tu sais faire. JobMatch fait remonter les offres qui correspondent. Tu swipes à droite, ta candidature est prête.",
+    hero_cta_free: "Trouver mes offres",
     hero_cta_sample: "Voir un exemple en direct",
     generation_error_title: "La génération a échoué, réessaie.",
     generation_error_desc: "Aucun CV n'a été créé. Tes informations sont conservées ci-dessous.",
     generation_error_desc_trial: "Ton essai gratuit n'a pas été décompté. Tes informations sont conservées ci-dessous.",
-    hero_proof_count: "CV et lettre générés ensemble",
+    hero_proof_count: "Swipes gratuits chaque jour",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidentiel",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "Score ATS calculé pour chaque offre",
@@ -57,14 +61,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Simplicité & Rapidité",
-    steps_title: "3 étapes pour décrocher ton prochain entretien",
-    steps_subtitle: "Un processus fluide pensé pour te faire gagner des heures et maximiser ton impact.",
-    step_1_title: "Colle l'offre d'emploi",
-    step_1_desc: "Copie l'annonce ciblée (ou importe ton CV existant en PDF). Notre IA extrait instantanément les critères de sélection et mots-clés ATS.",
-    step_2_title: "Génération sur-mesure",
-    step_2_desc: "JobMatch aligne précisément ton parcours avec les attentes du recruteur et reformule tes réalisations pour améliorer ton score de correspondance.",
-    step_3_title: "Exporte & Postule",
-    step_3_desc: "Télécharge ton CV et ta lettre au format PDF haute résolution parfaitement formaté, ou édite-les en direct en quelques clics.",
+    steps_title: "De ton CV à ta candidature, en trois gestes",
+    steps_subtitle: "Plus de recherches à refaire sur dix sites : les offres viennent à toi.",
+    step_1_title: "Importe ton CV",
+    step_1_desc: "Tes expériences et tes compétences sont lues, puis tu ajoutes tes critères : métier, ville, contrat, salaire, télétravail.",
+    step_2_title: "Swipe tes offres",
+    step_2_desc: "Chaque carte montre ton affinité avec l'offre et les raisons. À gauche tu passes, à droite tu gardes.",
+    step_3_title: "Postule",
+    step_3_desc: "Pour chaque offre gardée, un CV et une lettre adaptés t'attendent. Relis-les, puis postule sur l'annonce.",
 
     // Features Section
     features_badge: "Pourquoi choisir JobMatch",
@@ -97,9 +101,9 @@ export const translations = {
     faq_a6: "Oui, tout est 100% éditable directement dans notre éditeur intégré. Vous pouvez modifier chaque phrase, ajouter des sections ou régénérer des paragraphes spécifiques en un clic.",
 
     // CTA Banner
-    cta_banner_title: "Prêt à booster tes entretiens d'embauche ?",
-    cta_banner_desc: "Donne-toi plus de chances d'obtenir une réponse avec un CV ciblé pour chaque offre.",
-    cta_banner_btn: "Créer ma première candidature offerte",
+    cta_banner_title: "Ta prochaine offre est peut-être déjà là",
+    cta_banner_desc: "Importe ton CV, choisis tes critères et commence à swiper.",
+    cta_banner_btn: "Trouver mes offres",
 
     // Dashboard Creator
     hero_badge: "Générateur IA de CV & Lettres sur-mesure",
@@ -257,8 +261,12 @@ export const translations = {
   },
   en: {
     // Nav
+    step_3_note: "Editable resume and letter",
+    step_2_note: "Fit explained, one criterion at a time",
+    step_1_note: "PDF or Word",
+    nav_swipe: "Jobs",
     nav_home: "Home",
-    nav_dashboard: "Generator & Jobs",
+    nav_dashboard: "Resume & letter",
     nav_how_it_works: "How it Works",
     nav_pricing: "Pricing",
     nav_faq: "FAQ",
@@ -271,16 +279,16 @@ export const translations = {
     nav_try_free: "Try for Free",
 
     // Hero Section
-    hero_badge_confidence: "Algorithm calibrated for ATS filters & Recruiters",
-    hero_h1_main: "AI Resume & Cover Letter Generator:",
-    hero_h1_highlight: "Tailored for ATS & every job in 30s",
-    hero_desc: "Our AI analyzes the target job post and automatically customizes your resume and cover letter to bypass ATS filters and maximize interview callbacks.",
-    hero_cta_free: "Try for free — no credit card needed",
+    hero_badge_confidence: "Jobs in France and Canada",
+    hero_h1_main: "Swipe the jobs that fit you",
+    hero_h1_highlight: "Your resume and letter write themselves",
+    hero_desc: "Tell us what you want and what you can do. JobMatch brings up the jobs that match. Swipe right and your application is ready.",
+    hero_cta_free: "Find my jobs",
     hero_cta_sample: "View live sample",
     generation_error_title: "Generation failed, please try again.",
     generation_error_desc: "No resume was created. Your details are saved below.",
     generation_error_desc_trial: "Your free trial has not been used. Your details are saved below.",
-    hero_proof_count: "Resume and cover letter generated together",
+    hero_proof_count: "Free swipes every day",
     hero_proof_rgpd: "GDPR Compliant & 100% Confidential",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "ATS score calculated for every job",
@@ -296,14 +304,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Fast & Effortless",
-    steps_title: "3 steps to land your next interview",
-    steps_subtitle: "A smooth process designed to save you hours and maximize your impact.",
-    step_1_title: "Paste the job post",
-    step_1_desc: "Copy the job description (or upload your existing PDF resume). Our AI instantly extracts selection criteria and key ATS keywords.",
-    step_2_title: "Tailored AI generation",
-    step_2_desc: "JobMatch accurately aligns your background with employer expectations, rephrasing your achievements to improve your match score.",
-    step_3_title: "Export & Apply",
-    step_3_desc: "Download your professionally formatted high-res PDF resume and cover letter, or edit inline in just a few clicks.",
+    steps_title: "From resume to application in three moves",
+    steps_subtitle: "No more repeating the same search on ten sites: the jobs come to you.",
+    step_1_title: "Import your resume",
+    step_1_desc: "We read your experience and skills, then you add your criteria: role, city, contract, salary, remote work.",
+    step_2_title: "Swipe your jobs",
+    step_2_desc: "Each card shows how well the job fits you and why. Left to pass, right to keep.",
+    step_3_title: "Apply",
+    step_3_desc: "For every job you keep, a tailored resume and letter are waiting. Review them, then apply on the listing.",
 
     // Features Section
     features_badge: "Why choose JobMatch",
@@ -336,9 +344,9 @@ export const translations = {
     faq_a6: "Yes, everything is 100% editable directly in our built-in editor. You can tweak sentences, add sections, or regenerate parts in one click.",
 
     // CTA Banner
-    cta_banner_title: "Ready to boost your interview invitations?",
-    cta_banner_desc: "Give yourself a better chance of a callback with a resume targeted to each job.",
-    cta_banner_btn: "Create my free application now",
+    cta_banner_title: "Your next job may already be here",
+    cta_banner_desc: "Import your resume, set your criteria and start swiping.",
+    cta_banner_btn: "Find my jobs",
 
     // Dashboard Creator
     hero_badge: "Tailored AI Resume & Cover Letter Generator",
@@ -496,8 +504,12 @@ export const translations = {
   },
   es: {
     // Nav
+    step_3_note: "CV y carta editables",
+    step_2_note: "Afinidad explicada, criterio a criterio",
+    step_1_note: "PDF o Word",
+    nav_swipe: "Ofertas",
     nav_home: "Inicio",
-    nav_dashboard: "Generador y Ofertas",
+    nav_dashboard: "CV y carta",
     nav_how_it_works: "Cómo funciona",
     nav_pricing: "Precios",
     nav_faq: "Preguntas frecuentes",
@@ -510,16 +522,16 @@ export const translations = {
     nav_try_free: "Probar gratis",
 
     // Hero Section
-    hero_badge_confidence: "Algoritmo calibrado para filtros ATS y Reclutadores",
-    hero_h1_main: "Generador de CV y Carta de Presentación con IA :",
-    hero_h1_highlight: "Optimizado para filtros ATS en 30s",
-    hero_desc: "Nuestra inteligencia artificial analiza la oferta objetivo y adapta automáticamente tu currículum y carta de presentación para superar los filtros ATS y multiplicar tus entrevistas.",
-    hero_cta_free: "Probar gratis — sin tarjeta bancaria",
+    hero_badge_confidence: "Ofertas en Francia y Canadá",
+    hero_h1_main: "Desliza las ofertas que encajan contigo",
+    hero_h1_highlight: "Tu CV y tu carta se preparan solos",
+    hero_desc: "Dinos qué buscas y qué sabes hacer. JobMatch te muestra las ofertas que encajan. Desliza a la derecha y tu candidatura está lista.",
+    hero_cta_free: "Encontrar mis ofertas",
     hero_cta_sample: "Ver ejemplo en vivo",
     generation_error_title: "La generación ha fallado, inténtalo de nuevo.",
     generation_error_desc: "No se ha creado ningún CV. Tus datos se conservan abajo.",
     generation_error_desc_trial: "Tu prueba gratuita no se ha descontado. Tus datos se conservan abajo.",
-    hero_proof_count: "CV y carta generados a la vez",
+    hero_proof_count: "Deslizamientos gratis cada día",
     hero_proof_rgpd: "Conforme RGPD y 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "Puntuación ATS calculada para cada oferta",
@@ -535,14 +547,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Sencillez y Rapidez",
-    steps_title: "3 pasos para conseguir tu próxima entrevista",
-    steps_subtitle: "Un proceso fluido diseñado para ahorrarte horas y maximizar tu impacto laboral.",
-    step_1_title: "Pega la oferta de empleo",
-    step_1_desc: "Copia la descripción del empleo (o importa tu CV actual en PDF). La IA extrae al instante las palabras clave y criterios de filtro.",
-    step_2_title: "Generación a medida",
-    step_2_desc: "JobMatch alinea tu experiencia con las exigencias del reclutador para mejorar tu puntuación de correspondencia.",
-    step_3_title: "Exporta y Postúlate",
-    step_3_desc: "Descarga tu CV y carta en formato PDF de alta resolución con formato impecable, o edítalos directamente en línea.",
+    steps_title: "De tu CV a tu candidatura en tres gestos",
+    steps_subtitle: "Se acabó repetir la misma búsqueda en diez sitios: las ofertas vienen a ti.",
+    step_1_title: "Importa tu CV",
+    step_1_desc: "Leemos tu experiencia y tus competencias, y añades tus criterios: puesto, ciudad, contrato, salario, teletrabajo.",
+    step_2_title: "Desliza tus ofertas",
+    step_2_desc: "Cada tarjeta muestra tu afinidad con la oferta y los motivos. Izquierda para pasar, derecha para guardar.",
+    step_3_title: "Postula",
+    step_3_desc: "Para cada oferta guardada te esperan un CV y una carta adaptados. Revísalos y postula en el anuncio.",
 
     // Features Section
     features_badge: "Por qué elegir JobMatch",
@@ -575,9 +587,9 @@ export const translations = {
     faq_a6: "Sí, todo es 100% editable en nuestro editor integrado. Puedes cambiar textos o pedir a la IA que reescriba partes concretas.",
 
     // CTA Banner
-    cta_banner_title: "¿Listo para multiplicar tus entrevistas de trabajo?",
-    cta_banner_desc: "Aumenta tus opciones de recibir respuesta con una candidatura personalizada para cada oferta.",
-    cta_banner_btn: "Crear mi primera candidatura gratis",
+    cta_banner_title: "Tu próxima oferta quizá ya esté aquí",
+    cta_banner_desc: "Importa tu CV, elige tus criterios y empieza a deslizar.",
+    cta_banner_btn: "Encontrar mis ofertas",
 
     // Dashboard Creator
     hero_badge: "Generador de CV y Cartas con IA a Medida",
@@ -735,8 +747,12 @@ export const translations = {
   },
   de: {
     // Nav
+    step_3_note: "Lebenslauf und Brief bearbeitbar",
+    step_2_note: "Passung erklärt, Kriterium für Kriterium",
+    step_1_note: "PDF oder Word",
+    nav_swipe: "Jobs",
     nav_home: "Startseite",
-    nav_dashboard: "Generator & Stellen",
+    nav_dashboard: "Lebenslauf & Brief",
     nav_how_it_works: "So funktioniert's",
     nav_pricing: "Preise",
     nav_faq: "FAQ",
@@ -749,16 +765,16 @@ export const translations = {
     nav_try_free: "Kostenlos testen",
 
     // Hero Section
-    hero_badge_confidence: "Algorithmus kalibriert für ATS-Filter & Recruiter",
-    hero_h1_main: "KI-Lebenslauf & Anschreiben Generator:",
-    hero_h1_highlight: "ATS-optimiert für jedes Jobangebot in 30s",
-    hero_desc: "Künstliche Intelligenz analysiert die Stellenausschreibung und passt deinen Lebenslauf und dein Anschreiben automatisch an, um ATS-Filter zu bestehen und deine Interviewchancen zu maximieren.",
-    hero_cta_free: "Kostenlos testen — keine Kreditkarte nötig",
+    hero_badge_confidence: "Jobs in Frankreich und Kanada",
+    hero_h1_main: "Swipe die Jobs, die zu dir passen",
+    hero_h1_highlight: "Lebenslauf und Anschreiben entstehen von selbst",
+    hero_desc: "Sag uns, was du suchst und was du kannst. JobMatch zeigt dir passende Stellen. Swipe nach rechts und deine Bewerbung ist bereit.",
+    hero_cta_free: "Meine Jobs finden",
     hero_cta_sample: "Live-Beispiel ansehen",
     generation_error_title: "Die Erstellung ist fehlgeschlagen, bitte versuche es erneut.",
     generation_error_desc: "Es wurde kein Lebenslauf erstellt. Deine Angaben sind unten gespeichert.",
     generation_error_desc_trial: "Dein kostenloser Test wurde nicht verbraucht. Deine Angaben sind unten gespeichert.",
-    hero_proof_count: "Lebenslauf und Anschreiben in einem Schritt",
+    hero_proof_count: "Jeden Tag kostenlose Swipes",
     hero_proof_rgpd: "DSGVO-konform & 100% vertraulich",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "ATS-Score für jede Stelle berechnet",
@@ -774,14 +790,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Einfach & Schnell",
-    steps_title: "3 Schritte zum nächsten Vorstellungsgespräch",
-    steps_subtitle: "Ein nahtloser Prozess, der dir stundenlanges Formulieren erspart und maximale Wirkung garantiert.",
-    step_1_title: "Stellenanzeige einfügen",
-    step_1_desc: "Kopiere den Text der Ausschreibung (oder lade deinen bisherigen PDF-Lebenslauf hoch). Unsere KI erkennt die ATS-Kriterien sofort.",
-    step_2_title: "Maßgeschneiderte KI-Generierung",
-    step_2_desc: "JobMatch gleicht deine Qualifikationen mit den Anforderungen ab und formuliert deine Erfolge passgenau um, um deinen Match-Score zu verbessern.",
-    step_3_title: "Exportieren & Bewerben",
-    step_3_desc: "Lade deine Unterlagen als hochauflösendes, perfekt formatiertes PDF herunter oder bearbeite sie direkt online.",
+    steps_title: "Vom Lebenslauf zur Bewerbung in drei Schritten",
+    steps_subtitle: "Nie wieder dieselbe Suche auf zehn Seiten: Die Jobs kommen zu dir.",
+    step_1_title: "Lebenslauf importieren",
+    step_1_desc: "Wir lesen deine Erfahrung und Fähigkeiten, du ergänzt deine Kriterien: Beruf, Stadt, Vertrag, Gehalt, Homeoffice.",
+    step_2_title: "Jobs swipen",
+    step_2_desc: "Jede Karte zeigt, wie gut die Stelle passt und warum. Links zum Überspringen, rechts zum Merken.",
+    step_3_title: "Bewerben",
+    step_3_desc: "Für jede gemerkte Stelle warten ein angepasster Lebenslauf und ein Anschreiben. Prüfe sie und bewirb dich über die Anzeige.",
 
     // Features Section
     features_badge: "Warum JobMatch wählen",
@@ -814,9 +830,9 @@ export const translations = {
     faq_a6: "Ja, alle Texte sind in unserem integrierten Editor frei bearbeitbar. Du kannst Sätze anpassen oder Absätze neu formulieren.",
 
     // CTA Banner
-    cta_banner_title: "Bereit für mehr Vorstellungsgespräche?",
-    cta_banner_desc: "Verbessere deine Chancen auf eine Antwort mit Unterlagen, die auf jede Stelle zugeschnitten sind.",
-    cta_banner_btn: "Jetzt kostenlose Bewerbung erstellen",
+    cta_banner_title: "Dein nächster Job ist vielleicht schon da",
+    cta_banner_desc: "Importiere deinen Lebenslauf, wähle deine Kriterien und swipe los.",
+    cta_banner_btn: "Meine Jobs finden",
 
     // Dashboard Creator
     hero_badge: "KI-Generator für maßgeschneiderte Lebensläufe & Anschreiben",
@@ -974,8 +990,12 @@ export const translations = {
   },
   it: {
     // Nav
+    step_3_note: "CV e lettera modificabili",
+    step_2_note: "Affinità spiegata, criterio per criterio",
+    step_1_note: "PDF o Word",
+    nav_swipe: "Offerte",
     nav_home: "Home",
-    nav_dashboard: "Generatore & Offerte",
+    nav_dashboard: "CV e lettera",
     nav_how_it_works: "Come funziona",
     nav_pricing: "Prezzi",
     nav_faq: "FAQ",
@@ -988,16 +1008,16 @@ export const translations = {
     nav_try_free: "Prova gratis",
 
     // Hero Section
-    hero_badge_confidence: "Algoritmo calibrato per filtri ATS & Selezionatori",
-    hero_h1_main: "Generatore di CV e Lettera di Presentazione con IA:",
-    hero_h1_highlight: "Ottimizzati ATS per ogni offerta in 30s",
-    hero_desc: "La nostra intelligenza artificiale analizza l'annuncio di lavoro e adatta automaticamente il tuo CV e la lettera di presentazione per superare i filtri ATS e massimizzare i colloqui.",
-    hero_cta_free: "Prova gratis — nessuna carta richiesta",
+    hero_badge_confidence: "Offerte in Francia e in Canada",
+    hero_h1_main: "Scorri le offerte adatte a te",
+    hero_h1_highlight: "CV e lettera si preparano da soli",
+    hero_desc: "Dicci cosa cerchi e cosa sai fare. JobMatch ti mostra le offerte giuste. Scorri a destra e la candidatura è pronta.",
+    hero_cta_free: "Trova le mie offerte",
     hero_cta_sample: "Vedi esempio in tempo reale",
     generation_error_title: "La generazione non è riuscita, riprova.",
     generation_error_desc: "Nessun CV è stato creato. I tuoi dati sono conservati qui sotto.",
     generation_error_desc_trial: "La tua prova gratuita non è stata scalata. I tuoi dati sono conservati qui sotto.",
-    hero_proof_count: "CV e lettera generati insieme",
+    hero_proof_count: "Swipe gratuiti ogni giorno",
     hero_proof_rgpd: "Conforme GDPR & 100% Riservato",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "Punteggio ATS calcolato per ogni offerta",
@@ -1013,14 +1033,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Semplicità & Rapidità",
-    steps_title: "3 passi per ottenere il tuo prossimo colloquio",
-    steps_subtitle: "Un processo rapido e intuitivo studiato per farti risparmiare ore di scrittura.",
-    step_1_title: "Incolla l'annuncio",
-    step_1_desc: "Copia l'offerta di lavoro (o carica il tuo CV attuale in PDF). L'IA estrae all'istante requisiti e parole chiave ATS.",
-    step_2_title: "Generazione su misura",
-    step_2_desc: "JobMatch allinea la tua esperienza alle richieste del datore di lavoro per migliorare il tuo punteggio di corrispondenza.",
-    step_3_title: "Esporta & Candidati",
-    step_3_desc: "Scarica CV e lettera in formato PDF ad alta risoluzione o modificali in tempo reale con facilità.",
+    steps_title: "Dal CV alla candidatura in tre gesti",
+    steps_subtitle: "Basta ripetere la stessa ricerca su dieci siti: le offerte arrivano da te.",
+    step_1_title: "Importa il tuo CV",
+    step_1_desc: "Leggiamo esperienze e competenze, poi aggiungi i tuoi criteri: ruolo, città, contratto, stipendio, telelavoro.",
+    step_2_title: "Scorri le offerte",
+    step_2_desc: "Ogni scheda mostra la tua affinità con l'offerta e i motivi. A sinistra passi, a destra la tieni.",
+    step_3_title: "Candidati",
+    step_3_desc: "Per ogni offerta salvata ti aspettano un CV e una lettera su misura. Rileggili e candidati dall'annuncio.",
 
     // Features Section
     features_badge: "Perché scegliere JobMatch",
@@ -1053,9 +1073,9 @@ export const translations = {
     faq_a6: "Sì, tutto è modificabile nel nostro editor. Puoi cambiare testi o chiedere all'IA di riscrivere sezioni.",
 
     // CTA Banner
-    cta_banner_title: "Pronto a moltiplicare i tuoi colloqui di lavoro?",
-    cta_banner_desc: "Aumenta le tue possibilità di ricevere risposta con un CV mirato per ogni offerta.",
-    cta_banner_btn: "Crea la tua prima candidatura gratuita",
+    cta_banner_title: "La tua prossima offerta forse è già qui",
+    cta_banner_desc: "Importa il CV, scegli i criteri e inizia a scorrere.",
+    cta_banner_btn: "Trova le mie offerte",
 
     // Dashboard Creator
     hero_badge: "Generatore IA di CV e Lettere su Misura",
@@ -1213,8 +1233,12 @@ export const translations = {
   },
   pt: {
     // Nav
+    step_3_note: "CV e carta editáveis",
+    step_2_note: "Afinidade explicada, critério a critério",
+    step_1_note: "PDF ou Word",
+    nav_swipe: "Vagas",
     nav_home: "Início",
-    nav_dashboard: "Gerador & Vagas",
+    nav_dashboard: "CV e carta",
     nav_how_it_works: "Como funciona",
     nav_pricing: "Preços",
     nav_faq: "Perguntas frequentes",
@@ -1227,16 +1251,16 @@ export const translations = {
     nav_try_free: "Experimentar grátis",
 
     // Hero Section
-    hero_badge_confidence: "Algoritmo calibrado para filtros ATS & Recrutadores",
-    hero_h1_main: "Gerador de CV e Carta de Apresentação com IA:",
-    hero_h1_highlight: "Otimizados para ATS e cada vaga em 30s",
-    hero_desc: "A nossa inteligência artificial analisa a oferta de emprego alvo e adapta automaticamente o teu currículo e carta de apresentação para superar os filtros ATS e multiplicar as tuas entrevistas.",
-    hero_cta_free: "Experimentar grátis — sem cartão de crédito",
+    hero_badge_confidence: "Vagas em França e no Canadá",
+    hero_h1_main: "Desliza as vagas que combinam contigo",
+    hero_h1_highlight: "O teu CV e a tua carta preparam-se sozinhos",
+    hero_desc: "Diz-nos o que procuras e o que sabes fazer. O JobMatch mostra as vagas certas. Desliza para a direita e a candidatura está pronta.",
+    hero_cta_free: "Encontrar as minhas vagas",
     hero_cta_sample: "Ver exemplo ao vivo",
     generation_error_title: "A geração falhou, tenta novamente.",
     generation_error_desc: "Nenhum CV foi criado. Os teus dados foram mantidos abaixo.",
     generation_error_desc_trial: "O teu teste gratuito não foi descontado. Os teus dados foram mantidos abaixo.",
-    hero_proof_count: "CV e carta gerados em conjunto",
+    hero_proof_count: "Swipes grátis todos os dias",
     hero_proof_rgpd: "Conforme RGPD & 100% Confidencial",
     hero_card_engine: "JobMatch Intelligence Engine v2.5",
     hero_card_guarantee: "Pontuação ATS calculada para cada vaga",
@@ -1252,14 +1276,14 @@ export const translations = {
 
     // Steps Section
     steps_badge: "Simplicidade & Rapidez",
-    steps_title: "3 passos para conquistares a tua próxima entrevista",
-    steps_subtitle: "Um processo simples desenhado para poupares horas e maximizares o teu impacto.",
-    step_1_title: "Cola a oferta de emprego",
-    step_1_desc: "Copia o texto da vaga (ou envia o teu currículo atual em PDF). A IA extrai instantaneamente critérios e palavras-chave ATS.",
-    step_2_title: "Geração sob medida",
-    step_2_desc: "O JobMatch alinha a tua experiência com os requisitos da empresa para melhorar a tua pontuação de correspondência.",
-    step_3_title: "Exporta & Candidata-te",
-    step_3_desc: "Transfere o teu currículo e carta em formato PDF de alta resolução ou edita-os diretamente online em segundos.",
+    steps_title: "Do CV à candidatura em três gestos",
+    steps_subtitle: "Chega de repetir a mesma pesquisa em dez sites: as vagas vêm até ti.",
+    step_1_title: "Importa o teu CV",
+    step_1_desc: "Lemos a tua experiência e competências, e tu juntas os critérios: função, cidade, contrato, salário, teletrabalho.",
+    step_2_title: "Desliza as vagas",
+    step_2_desc: "Cada cartão mostra a tua afinidade com a vaga e os motivos. Esquerda para passar, direita para guardar.",
+    step_3_title: "Candidata-te",
+    step_3_desc: "Para cada vaga guardada, tens um CV e uma carta adaptados à espera. Revê-os e candidata-te no anúncio.",
 
     // Features Section
     features_badge: "Por que escolher o JobMatch",
@@ -1292,9 +1316,9 @@ export const translations = {
     faq_a6: "Sim, tudo é 100% editável no nosso editor integrado. Podes alterar frases ou pedir à IA para reescrever parágrafos.",
 
     // CTA Banner
-    cta_banner_title: "Pronto para conseguires mais entrevistas de emprego?",
-    cta_banner_desc: "Aumenta as tuas hipóteses de resposta com uma candidatura personalizada para cada vaga.",
-    cta_banner_btn: "Criar a minha primeira candidatura grátis",
+    cta_banner_title: "A tua próxima vaga pode já estar aqui",
+    cta_banner_desc: "Importa o CV, escolhe os critérios e começa a deslizar.",
+    cta_banner_btn: "Encontrar as minhas vagas",
 
     // Dashboard Creator
     hero_badge: "Gerador de CV e Cartas com IA sob Medida",

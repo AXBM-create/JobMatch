@@ -3,6 +3,8 @@ import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { GeneratedDocsView } from "./components/GeneratedDocsView";
 import { AILoadingScreen } from "./components/AILoadingScreen";
+import { SwipeView } from "./components/swipe/SwipeView";
+import { isValidApplication, requestApplication } from "./utils/application";
 import { LandingView } from "./components/LandingView";
 import { DashboardCreator } from "./components/DashboardCreator";
 import { HistoryView } from "./components/HistoryView";
@@ -41,12 +43,6 @@ import {
   SITE_URL
 } from "./seo/metadata";
 import { trackPageView, trackEvent } from "./utils/analytics";
-
-/** Une candidature incomplète ferait planter l'affichage : on l'ignore */
-const isValidApplication = (app: any): app is ApplicationResult =>
-  Boolean(app?.id && app?.targetJob?.title && app?.targetJob?.company && app?.resume?.personalInfo && Array.isArray(app?.resume?.experiences) && Array.isArray(app?.resume?.skills) && app?.coverLetter?.recipient && Array.isArray(app?.coverLetter?.paragraphs));
-
-const splitList = (value: string) => value.split(/[,;\n]/).map((s) => s.trim()).filter(Boolean);
 
 export default function App() {
   const [currentView, setCurrentView] = useState<ViewState>("landing");
@@ -143,6 +139,9 @@ export default function App() {
           setCurrentView("not-found");
           return;
         }
+      } else if (pathname === "/swipe" || pathname === "/swipe/") {
+        setCurrentView("swipe");
+        return;
       } else if (pathname === "/pricing" || pathname === "/pricing/") {
         setCurrentView("pricing");
         return;
@@ -269,6 +268,10 @@ export default function App() {
       updateDOMMetaTags(METADATA_DICTIONARY.onboarding);
       path = "/generator";
       title = METADATA_DICTIONARY.onboarding.title;
+    } else if (currentView === "swipe") {
+      updateDOMMetaTags(METADATA_DICTIONARY.swipe);
+      path = "/swipe";
+      title = METADATA_DICTIONARY.swipe.title;
     } else if (currentView === "history") {
       updateDOMMetaTags(METADATA_DICTIONARY.history);
       path = "/history";
@@ -376,6 +379,14 @@ export default function App() {
     }
   };
 
+  // Les candidatures du swipe se terminent en arrière-plan : on part de l'historique à jour
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const addToHistory = (application: ApplicationResult) => {
+    historyRef.current = [application, ...historyRef.current];
+    saveHistory(historyRef.current, application);
+  };
+
   const handleUpgradePlan = async (plan: SubscriptionPlan) => {
     trackEvent("upgrade_plan", {
       plan_name: plan,
@@ -417,52 +428,7 @@ export default function App() {
     const startTime = Date.now();
 
     try {
-      const response = await fetch("/api/generate-application", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          candidateProfile: {
-            fullName: candidateInput.fullName,
-            title: candidateInput.title,
-            email: candidateInput.email,
-            phone: candidateInput.phone,
-            location: candidateInput.location,
-            linkedin: candidateInput.linkedin,
-            website: candidateInput.website,
-            summary: candidateInput.summary,
-            experiences: candidateInput.experiences,
-            education: candidateInput.education,
-            skills: splitList(candidateInput.skillsText),
-            languages: splitList(candidateInput.languagesText),
-            certifications: splitList(candidateInput.certificationsText),
-          },
-          jobDetails: jobInput,
-          options,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Server returned ${response.status}`);
-      }
-
-      const responseData = await response.json();
-      const generatedData: ApplicationResult = {
-        ...responseData,
-        id: "app-" + Date.now(),
-        createdAt: new Date().toISOString(),
-        targetJob: {
-          title: jobInput.jobTitle,
-          company: jobInput.companyName,
-          location: jobInput.companyAddress,
-          description: jobInput.jobDescription,
-          url: jobInput.jobUrl,
-        },
-        language: options.language as ApplicationResult["language"],
-        tone: options.tone,
-      };
-      if (!isValidApplication(generatedData)) {
-        throw new Error("Incomplete generation response");
-      }
+      const generatedData = await requestApplication(candidateInput, jobInput, options);
 
       // Track conversion event in Google Analytics
       trackEvent("generate_application", {
@@ -554,6 +520,7 @@ export default function App() {
             onNavigate={(view) => {
               setCurrentView(view);
               if (view === "landing") window.history.pushState({}, "JobMatch", "/");
+              else if (view === "swipe") window.history.pushState({}, "Offres JobMatch", "/swipe");
               else if (view === "pricing") window.history.pushState({}, "Tarifs JobMatch", "/pricing");
               else if (view === "dashboard" || view === "onboarding") window.history.pushState({}, "Générateur JobMatch", "/onboarding");
               else if (view === "guides") window.history.pushState({}, "Guides & Ressources ATS", "/guides");
@@ -572,8 +539,9 @@ export default function App() {
             {currentView === "landing" && (
               <LandingView
                 onStart={() => {
-                  setCurrentView("dashboard");
-                  window.history.pushState({}, "Générateur JobMatch", "/onboarding");
+                  setCurrentView("swipe");
+                  window.history.pushState({}, "Offres JobMatch", "/swipe");
+                  window.scrollTo({ top: 0 });
                 }}
                 onViewPricing={() => {
                   setCurrentView("pricing");
@@ -582,6 +550,22 @@ export default function App() {
                 onQuickViewSample={() => {
                   setCurrentApplication(DEFAULT_ALEXANDRE_DUBOIS);
                   setCurrentView("editor");
+                }}
+              />
+            )}
+
+            {currentView === "swipe" && (
+              <SwipeView
+                isPaidUser={isPaidUser}
+                onOpenPricing={() => {
+                  setCurrentView("pricing");
+                  window.history.pushState({}, "Tarifs JobMatch", "/pricing");
+                }}
+                onApplicationReady={addToHistory}
+                onOpenApplication={(app) => {
+                  setCurrentApplication(app);
+                  setCurrentView("editor");
+                  window.scrollTo({ top: 0 });
                 }}
               />
             )}
@@ -797,7 +781,7 @@ export default function App() {
 
           {/* Footer */}
           <Footer
-            flush={currentView === "landing"}
+            flush={currentView === "landing" || currentView === "swipe"}
             onOpenLegalModal={(tab) => setLegalModalTab(tab)}
             onNavigatePillar={() => {
               setCurrentView("pillar-guide");

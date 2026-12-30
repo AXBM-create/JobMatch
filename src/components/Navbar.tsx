@@ -33,7 +33,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   // La landing est sombre : la navigation s'y adapte, les autres écrans restent clairs
-  const dark = currentView === "landing";
+  const dark = currentView === "landing" || currentView === "swipe";
   const linkClass = (active = false) =>
     `px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors rounded-md cursor-pointer ${
       dark
@@ -95,6 +95,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={linkClass(currentView === "landing")}
           >
             {t("nav_home")}
+          </button>
+
+          <button onClick={() => handleNavClick("swipe")} id="nav-tab-swipe" className={linkClass(currentView === "swipe")}>
+            {t("nav_swipe")}
           </button>
 
           <button
@@ -208,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* CTA Principal */}
           <button
-            onClick={() => handleNavClick("dashboard")}
+            onClick={() => handleNavClick("swipe")}
             id="nav-btn-try-free"
             className={`hidden sm:flex text-[13px] font-semibold px-4 py-2 whitespace-nowrap transition-all active:scale-98 items-center gap-1.5 cursor-pointer ${
               dark
@@ -241,6 +245,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             className={mobileLinkClass}
           >
             {t("nav_home")}
+          </button>
+          <button onClick={() => handleNavClick("swipe")} className={mobileLinkClass}>
+            {t("nav_swipe")}
           </button>
           <button
             onClick={() => handleNavClick("dashboard")}

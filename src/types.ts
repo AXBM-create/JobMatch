@@ -118,7 +118,7 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export type ViewState = "landing" | "onboarding" | "dashboard" | "loading" | "editor" | "history" | "pricing" | "guides" | "ats-guide" | "long-tail-guide" | "pillar-guide" | "satellite-guide" | "not-found";
+export type ViewState = "landing" | "swipe" | "onboarding" | "dashboard" | "loading" | "editor" | "history" | "pricing" | "guides" | "ats-guide" | "long-tail-guide" | "pillar-guide" | "satellite-guide" | "not-found";
 
 /** Saisie conservée pour pouvoir réessayer après un échec de génération */
 export interface GenerationDraft {

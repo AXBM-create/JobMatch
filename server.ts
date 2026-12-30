@@ -1,11 +1,13 @@
 import express, { Request, Response } from "express";
 import path from "path";
 import dotenv from "dotenv";
-import { GoogleGenAI, Type } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type } from "@google/genai";
 import Stripe from "stripe";
 import { ATS_SYSTEMS_DATA, JOB_ROLES_DATA, LONG_TAIL_GUIDES_DATA } from "./src/data/seoProgrammaticData.js";
 import { PILLAR_PAGE_DATA, SATELLITE_PAGES_DATA } from "./src/data/semanticClusterData.js";
 import { INDEXNOW_KEY, submitToIndexNow, PRIMARY_INDEXNOW_URLS } from "./src/services/indexNowService.js";
+import { rankOffers } from "./lib/jobMatching.js";
+import { cleanPreferences, searchJobs } from "./lib/jobSources.js";
 import { cleanJob, cleanProfile, enforceFacts, extractDocxText } from "./lib/resumeSafety.js";
 
 dotenv.config();
@@ -400,53 +402,63 @@ function getGeminiClient(): GoogleGenAI {
   return genAIInstance;
 }
 
-// Helper to call Gemini with retry and model fallback
-const FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-2.5-flash", "gemini-flash-latest"];
+// Modèles Gemini par usage, du préféré au secours. La somme des délais reste sous
+// la limite Vercel de 60 s (vercel.json) pour toujours renvoyer une vraie réponse.
+type ModelStep = { model: string; thinkingLevel: ThinkingLevel; timeoutMs: number };
+const FLASH = (timeoutMs: number): ModelStep => ({ model: "gemini-3.8-flash", thinkingLevel: ThinkingLevel.LOW, timeoutMs });
+const FLASH_LITE = (timeoutMs: number): ModelStep => ({ model: "gemini-3.5-flash-lite", thinkingLevel: ThinkingLevel.MINIMAL, timeoutMs });
+
+const WRITING_MODELS = [FLASH(32000), FLASH_LITE(20000)];
+const EXTRACTION_MODELS = [FLASH_LITE(22000), FLASH(30000)];
 
 async function generateWithModelFallback(
   ai: GoogleGenAI,
-  prompt: string,
+  contents: any,
+  steps: ModelStep[],
   schemaConfig?: any
 ): Promise<string> {
   let lastError: any = null;
 
-  for (const model of FALLBACK_MODELS) {
-    for (let attempt = 0; attempt < 2; attempt++) {
-      try {
-        const config: any = {};
-        if (schemaConfig) {
-          config.responseMimeType = "application/json";
-          config.responseSchema = schemaConfig;
-        }
-
-        const response = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config,
-        });
-
-        const text = response.text?.trim();
-        if (text) {
-          return text;
-        }
-      } catch (err: any) {
-        lastError = err;
-        const errMsg = err?.message || String(err);
-        console.warn(`[Gemini] Model ${model} attempt ${attempt + 1} failed (${errMsg}).`);
-
-        // If it's a 503 (high demand) or 429 (rate limit), wait briefly before retrying/falling back
-        if (errMsg.includes("503") || errMsg.includes("UNAVAILABLE") || errMsg.includes("429")) {
-          await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
-        } else {
-          // Other non-transient error: switch to next model immediately
-          break;
-        }
+  for (const { model, thinkingLevel, timeoutMs } of steps) {
+    const startedAt = Date.now();
+    try {
+      const response = await ai.models.generateContent({
+        model,
+        contents,
+        config: {
+          thinkingConfig: { thinkingLevel },
+          abortSignal: AbortSignal.timeout(timeoutMs),
+          ...(schemaConfig ? { responseMimeType: "application/json", responseSchema: schemaConfig } : {}),
+        },
+      });
+      const text = response.text?.trim();
+      if (text) {
+        if (schemaConfig) JSON.parse(text); // réponse tronquée : on passe au modèle suivant
+        return text;
       }
+      lastError = new Error(`Empty response (${response.candidates?.[0]?.finishReason || "unknown"})`);
+    } catch (err: any) {
+      lastError = err;
     }
+    console.error(`[Gemini] ${model} failed after ${Date.now() - startedAt} ms: ${String(lastError?.message || lastError).slice(0, 500)}`);
   }
 
   throw lastError || new Error("All Gemini models failed to respond");
 }
+
+// Offres correspondant aux préférences du candidat
+app.post("/api/jobs/search", async (req: Request, res: Response) => {
+  const prefs = cleanPreferences(req.body);
+  if (prefs.titles.length === 0) return res.status(400).json({ error: "MISSING_TITLE" });
+  try {
+    const offers = await searchJobs(prefs);
+    if (!offers) return res.status(503).json({ error: "NO_JOB_SOURCE" });
+    return res.json({ offers: rankOffers(offers, prefs).slice(0, 60) });
+  } catch (error: any) {
+    console.error("Job search failed:", error?.message);
+    return res.status(502).json({ error: "SEARCH_FAILED" });
+  }
+});
 
 // Generate Job Application endpoint
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -552,7 +564,7 @@ ${JSON.stringify(job)}
       required: ["matchScore", "matchSummary", "matchedKeywords", "missingKeywords", "tailoringAdvice", "resume", "coverLetter"],
     };
 
-    const text = await generateWithModelFallback(ai, prompt, schemaConfig);
+    const text = await generateWithModelFallback(ai, prompt, WRITING_MODELS, schemaConfig);
     const data = JSON.parse(text);
     if (!data?.resume || !data?.coverLetter) {
       throw new Error("Incomplete application returned by Gemini");
@@ -592,7 +604,7 @@ Instruction d'amélioration: ${instruction || "Rendre plus percutant, orienté r
 Réponds UNIQUEMENT avec le contenu révisé (texte pur ou JSON selon le type), sans fioritures ni bavardage.
 `;
 
-    const text = await generateWithModelFallback(ai, prompt);
+    const text = await generateWithModelFallback(ai, prompt, WRITING_MODELS);
     return res.json({ updatedContent: text });
   } catch (error: any) {
     console.error("Error regenerating section:", error);
@@ -693,31 +705,7 @@ Extrais les informations du CV ci-joint dans le format JSON demandé.
       contents = `${promptText}\n\n=== CONTENU DU CV ===\n${cvText.slice(0, 60000)}`;
     }
 
-    let parsedResult: any = null;
-    for (const model of FALLBACK_MODELS) {
-      try {
-        const response = await ai.models.generateContent({
-          model,
-          contents,
-          config: {
-            responseMimeType: "application/json",
-            responseSchema: schemaConfig
-          }
-        });
-        const text = response.text?.trim();
-        if (text) {
-          parsedResult = JSON.parse(text);
-          break;
-        }
-      } catch (e) {
-        console.warn(`[CV Parser] Model ${model} failed, trying fallback model...`, e);
-      }
-    }
-
-    if (!parsedResult) {
-      throw new Error("Failed to parse CV with Gemini models");
-    }
-
+    const parsedResult = JSON.parse(await generateWithModelFallback(ai, contents, EXTRACTION_MODELS, schemaConfig));
     const profile = cleanProfile(parsedResult);
     if (profile.experiences.length + profile.education.length === 0) {
       return res.status(422).json({ error: "UNREADABLE_CV" });
