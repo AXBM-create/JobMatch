@@ -175,16 +175,16 @@ export const LegalModal: React.FC<LegalModalProps> = ({
               <div className="space-y-3">
                 <h4 className="font-bold text-slate-900">1. Éditeur de la Plateforme</h4>
                 <p>
-                  <strong>Société éditrice :</strong> JobMatch SAS<br />
-                  <strong>Siège social :</strong> 10 Rue de la Paix, 75002 Paris, France<br />
-                  <strong>RCS :</strong> Paris B 912 345 678<br />
+                  <strong>Éditeur et directeur de la publication :</strong> Alain-Xavier Braud-Mensah, entrepreneur individuel (EI)<br />
+                  <strong>Nom commercial :</strong> JobMatch<br />
+                  <strong>Adresse :</strong> 4 Rue Charles Infroit, 94400 Vitry-sur-Seine, France<br />
                   <strong>Email :</strong> contact@jobmatch.pro
                 </p>
 
-                <h4 className="font-bold text-slate-900">2. Hébergement Sécurisé</h4>
+                <h4 className="font-bold text-slate-900">2. Hébergement</h4>
                 <p>
-                  <strong>Hébergeur :</strong> Google Cloud Platform (Région Europe / Belgique)<br />
-                  Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande.
+                  <strong>Hébergeur du site :</strong> Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis<br />
+                  <strong>Comptes et candidatures enregistrées :</strong> Google Firebase, Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irlande.
                 </p>
 
                 <h4 className="font-bold text-slate-900">3. Propriété Intellectuelle</h4>
